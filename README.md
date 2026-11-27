@@ -2,7 +2,7 @@
 
 ## The Room hero
 
-The home hero uses a client-only Three.js cutaway room with placeholder geometry, orbital spheres, instanced dust, and DOM-rendered channel content. The existing portfolio sections remain server-rendered below it. Scene code lives in `components/RoomScene.tsx`; channel content and controls live in `components/RoomHero.tsx`.
+The home route presents only the client-side Three.js cutaway room: orbital spheres, instanced dust, the seated portrait avatar, and DOM-rendered content on the TV. The former section components remain in the repository but are intentionally not mounted on the homepage. The full resume is available to screen readers, while visitors browse compact summaries through the room's remote. Scene code lives in `components/RoomScene.tsx`; channel content and controls live in `components/RoomHero.tsx`.
 
 ### Replace placeholder models
 
@@ -10,7 +10,7 @@ Export optimized glTF/GLB assets for the avatar, armchair, television, remote, a
 
 ### Add a channel
 
-Add the channel name, number, section href, and focus key to `channels` in `components/RoomHero.tsx`. Add the corresponding `ChannelName` union member and focus point in `components/RoomScene.tsx`, then add its DOM-rendered copy in the `room-tv-overlay` content switch. Use an existing section ID or add content through the existing page composition in `app/page.tsx`.
+Add the channel name, number, action URL, and focus key to `channels` in `components/RoomHero.tsx`. Add the corresponding `ChannelName` union member and focus point in `components/RoomScene.tsx`, then add its DOM-rendered copy in the `room-tv-overlay` content switch. Pass any additional server-loaded channel data to `RoomHero` from `app/page.tsx`.
 
 ### Tune camera focus
 

@@ -10,12 +10,12 @@ import type { GithubProject } from "@/lib/github";
 const RoomScene = dynamic(() => import("@/components/RoomScene"), { ssr: false });
 
 const channels = [
-  { name: "About", number: "01", href: "#about", focus: "chair" },
-  { name: "Skills", number: "02", href: "#projects", focus: "tv" },
-  { name: "Projects", number: "03", href: "#projects", focus: "tv" },
-  { name: "Experience", number: "04", href: "#experience", focus: "dish" },
-  { name: "Certificates", number: "05", href: "#certificates", focus: "tv" },
-  { name: "Contact", number: "06", href: "#contact", focus: "tv" },
+  { name: "About", number: "01", href: "/assets/certificates/cv.pdf", focus: "chair" },
+  { name: "Skills", number: "02", href: "https://github.com/dagimdesalegn", focus: "tv" },
+  { name: "Projects", number: "03", href: "https://github.com/dagimdesalegn?tab=repositories", focus: "tv" },
+  { name: "Experience", number: "04", href: "https://www.linkedin.com/in/dagimdesu/", focus: "dish" },
+  { name: "Certificates", number: "05", href: "#resume", focus: "tv" },
+  { name: "Contact", number: "06", href: "https://www.linkedin.com/in/dagimdesu/", focus: "tv" },
 ] as const;
 
 type ChannelName = (typeof channels)[number]["name"];
@@ -171,6 +171,19 @@ export default function RoomHero({ about, experience, certificates, projects }: 
 
   const selected = channels.find((item) => item.name === channel) ?? channels[0];
   const aboutParagraphs = about.body.split(/\r?\n\s*\r?\n/).filter(Boolean);
+  const screenAction = channel === "About"
+    ? "Download CV"
+    : channel === "Experience" || channel === "Contact"
+      ? "Connect on LinkedIn"
+      : channel === "Certificates" && certificates.some((item) => item.credentialUrl)
+        ? "View credential"
+        : channel === "Skills" || channel === "Projects"
+          ? "Explore on GitHub"
+          : "View resume";
+  const screenHref = channel === "Certificates"
+    ? certificates.find((item) => item.credentialUrl)?.credentialUrl || selected.href
+    : selected.href;
+  const screenExternal = screenHref.startsWith("http");
 
   return (
     <section id="top" className={`room-hero relative isolate min-h-[760px] overflow-hidden text-[#f4e4cc] ${mode === "day" ? "room-hero-day" : ""}`}>
@@ -184,7 +197,7 @@ export default function RoomHero({ about, experience, certificates, projects }: 
       )}
 
       <div className="room-topline">
-        <a className="room-skip" href="#about">Skip 3D <ArrowUpRight size={13} /></a>
+        <a className="room-skip" href="#resume">Skip 3D <ArrowUpRight size={13} /></a>
         <button className="room-icon-control" type="button" onClick={() => setMode(mode === "night" ? "day" : "night")} aria-label={`Switch to ${mode === "night" ? "day" : "night"} mode`} title={`Switch to ${mode === "night" ? "day" : "night"} mode`}>
           {mode === "night" ? <Sun size={16} /> : <Moon size={16} />}
         </button>
@@ -209,7 +222,7 @@ export default function RoomHero({ about, experience, certificates, projects }: 
         <h2>{channel === "Experience" ? "Signal acquired" : channel === "About" ? about.title : selected.name}</h2>
         <p className="room-tv-copy">{channel === "About" ? aboutParagraphs[0] : channel === "Skills" ? "Computer Science graduate building useful, reliable web products with modern frontend and backend tools." : channel === "Projects" ? `${projects.length ? `${projects.length} selected projects` : "Selected projects"} from GitHub, including work built for real people and practical needs.` : channel === "Experience" ? `${experience.length} professional ${experience.length === 1 ? "role" : "roles"} acquired.` : channel === "Certificates" ? `${certificates.length} certificates and milestones in technology and computer science.` : "Let's make something useful together."}</p>
         {channel === "Experience" && <div className="room-signal" aria-label={`Satellite signal ${signal}%`}><span style={{ width: `${signal}%` }} /></div>}
-        <a className="room-tv-link" href={selected.href}>{channel === "Experience" ? "View experience" : channel === "Contact" ? "Get in touch" : `Explore ${selected.name}`} <ArrowUpRight size={13} /></a>
+        <a className="room-tv-link" href={screenHref} target={screenExternal ? "_blank" : undefined} rel={screenExternal ? "noreferrer" : undefined} download={channel === "About" ? "cv.pdf" : undefined}>{screenAction} <ArrowUpRight size={13} /></a>
         <span className="room-scanlines" aria-hidden="true" />
       </div>
 
@@ -229,7 +242,7 @@ export default function RoomHero({ about, experience, certificates, projects }: 
       </div>
 
       <div className="room-caption"><span className="room-live-dot" /> A QUIET PLACE BETWEEN CHANNELS <span>VOL. 01</span></div>
-      <div className="sr-only" aria-label="Dagim Desalegn resume">
+      <div id="resume" className="sr-only" tabIndex={-1} aria-label="Dagim Desalegn resume">
         <h2>Resume: Dagim Desalegn, Full-Stack Developer</h2>
         <p>{about.title}. {about.body}</p>
         <h3>Experience</h3>

@@ -134,6 +134,27 @@ function sphere(parent: THREE.Object3D, radius: number, position: [number, numbe
   return mesh;
 }
 
+function portraitTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 320;
+  const context = canvas.getContext("2d");
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  if (!context) return texture;
+
+  const portrait = new Image();
+  portrait.onload = () => {
+    context.beginPath();
+    context.ellipse(128, 160, 126, 158, 0, 0, Math.PI * 2);
+    context.clip();
+    context.drawImage(portrait, 298, 425, 300, 375, 0, 0, 256, 320);
+    texture.needsUpdate = true;
+  };
+  portrait.src = "/profile.jpg";
+  return texture;
+}
+
 function makeRoom() {
   const root = new THREE.Group();
   const cream = new THREE.MeshStandardMaterial({ color: 0xf4e4cc, roughness: 0.88, flatShading: true });
@@ -170,17 +191,32 @@ function makeRoom() {
 
   // TODO(model): Replace this placeholder avatar group with the final avatar glTF; retain the breathing group hook.
   const avatar = new THREE.Group();
-  avatar.position.set(-0.8, 0.95, 0.12);
+  avatar.position.set(-0.8, 0.84, 0.12);
   root.add(avatar);
   const chest = new THREE.Group();
   chest.position.set(0, 0.78, 0.04);
   avatar.add(chest);
-  const shirt = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 0.54, 4, 8), clothMaterial("#d87857", "#943f38"));
+  const shirtMaterial = clothMaterial("#d87857", "#943f38");
+  const shirt = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 0.54, 4, 8), shirtMaterial);
   shirt.scale.set(1.12, 1.02, 0.72);
   shirt.rotation.z = -0.1;
   shirt.castShadow = true;
   chest.add(shirt);
+  for (const side of [-1, 1]) {
+    const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.27, 3, 6), shirtMaterial);
+    sleeve.position.set(side * 0.23, 0.22, 0.24);
+    sleeve.rotation.set(-0.92, 0, side * -0.36);
+    sleeve.castShadow = true;
+    chest.add(sleeve);
+    sphere(chest, 0.07, [side * 0.12, 0.04, 0.45], new THREE.MeshStandardMaterial({ color: 0x8e573d, roughness: 0.92, flatShading: true }), 1);
+  }
   sphere(avatar, 0.24, [0, 1.53, 0.02], new THREE.MeshStandardMaterial({ color: 0x8e573d, roughness: 0.92, flatShading: true }), 2);
+  const portrait = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.36, 0.45),
+    new THREE.MeshBasicMaterial({ map: portraitTexture(), transparent: true, alphaTest: 0.04, side: THREE.DoubleSide, toneMapped: false }),
+  );
+  portrait.position.set(0, 1.53, 0.268);
+  avatar.add(portrait);
   const hair = new THREE.Mesh(new THREE.IcosahedronGeometry(0.245, 1), new THREE.MeshStandardMaterial({ color: 0x251d1a, roughness: 1, flatShading: true }));
   hair.position.set(0, 1.68, 0.02);
   hair.scale.set(1.04, 0.62, 1);
