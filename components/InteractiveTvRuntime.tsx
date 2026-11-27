@@ -611,7 +611,7 @@ function RemoteButtons({ onPress, activeChannel, powered, onHover, ghost = false
       <RemoteKey label="CH-" x={-0.15} y={0.43} onPress={() => onPress("previous")} onHover={onHover} ghost={ghost} />
       <RemoteKey label="CH+" x={0.15} y={0.43} onPress={() => onPress("next")} onHover={onHover} ghost={ghost} />
       {channels.map((item, index) => (
-        <RemoteKey key={item.id} label={["ABT", "SKL", "PRJ", "EXP", "CERT", "CON"][index]} x={index % 2 === 0 ? -0.15 : 0.15} y={0.22 - Math.floor(index / 2) * 0.17} color={activeChannel === item.id ? "#497257" : "#414844"} onPress={() => onPress("channel", item.id)} onHover={onHover} ghost={ghost} />
+        <RemoteKey key={item.id} label={String(index + 1)} x={index % 2 === 0 ? -0.15 : 0.15} y={0.22 - Math.floor(index / 2) * 0.17} color={activeChannel === item.id ? "#497257" : "#414844"} onPress={() => onPress("channel", item.id)} onHover={onHover} ghost={ghost} />
       ))}
       <RemoteKey label="VOL-" x={-0.15} y={-0.36} onPress={() => onPress("volumeDown")} onHover={onHover} ghost={ghost} />
       <RemoteKey label="VOL+" x={0.15} y={-0.36} onPress={() => onPress("volumeUp")} onHover={onHover} ghost={ghost} />
@@ -663,13 +663,13 @@ function RemoteController({ available, activeChannel, powered, onPress }: { avai
   const { size } = useThree();
   const mobileViewport = size.width < 620;
   const spring = useSpring({
-    positionX: mobileViewport ? (hovered ? 1.43 : 1.52) : (hovered ? 2.05 : 2.15),
+    positionX: mobileViewport ? (hovered ? 1.58 : 1.65) : (hovered ? 2.05 : 2.15),
     positionY: mobileViewport ? (hovered ? 1.5 : 1.4) : (hovered ? 1.4 : 1.22),
     positionZ: hovered ? 0.72 : 0.42,
     rotationX: hovered ? -0.13 : -0.04,
     rotationY: hovered ? -0.08 : -0.18,
     rotationZ: hovered ? 0.1 : 0,
-    scale: mobileViewport ? (hovered ? 1.54 : 1.44) : (hovered ? 1.04 : 1),
+    scale: mobileViewport ? (hovered ? 1.23 : 1.15) : (hovered ? 1.04 : 1),
     config: { mass: 1.1, tension: 225, friction: 23 },
   });
   const handleHover = (value: boolean) => setHovered(value);
@@ -698,29 +698,33 @@ function RoomLighting({ lampEnabled }: { lampEnabled: boolean }) {
 function ResponsiveCamera() {
   const { camera, size } = useThree();
   useEffect(() => {
-    const portraitViewport = size.width < 620;
-    camera.position.set(0, portraitViewport ? 1.55 : 1.4, 4.2);
+    const portraitViewport = size.width < 620 || size.width < size.height;
+    camera.position.set(portraitViewport ? 0.3 : 0, portraitViewport ? 1.55 : 1.4, 4.2);
     if (camera instanceof THREE.PerspectiveCamera) {
-      camera.fov = portraitViewport ? 88 : 45;
+      camera.fov = portraitViewport ? 95 : 45;
       camera.updateProjectionMatrix();
     }
-  }, [camera, size.width]);
+  }, [camera, size.height, size.width]);
   return null;
 }
 
 function SceneContent({ screen, models, lampEnabled, onRemoteAction }: { screen: ScreenProps; models: ModelAvailability; lampEnabled: boolean; onRemoteAction: (action: string, channel?: TvChannel) => void }) {
+  const { size } = useThree();
+  const portraitViewport = size.width < 620 || size.width < size.height;
   return (
     <>
       <color attach="background" args={["#1a201b"]} />
       <fog attach="fog" args={["#1a201b", 10, 22]} />
       <ResponsiveCamera />
       <RoomLighting lampEnabled={lampEnabled} />
-      <RoomArchitecture hasModel={models.room} />
-      <MediaConsole />
-      <Television screen={screen} />
+      <group position={portraitViewport ? [-0.2, 0, 0] : [0, 0, 0]}>
+        <RoomArchitecture hasModel={models.room} />
+        <MediaConsole />
+        <Television screen={screen} />
+      </group>
       <RemoteController available={models.remote} activeChannel={screen.channel} powered={screen.powered} onPress={onRemoteAction} />
       <ContactShadows position={[0, 0.014, 0]} opacity={0.44} scale={7} blur={2.5} far={3.2} color="#100d0b" />
-      <OrbitControls target={[0, 1.25, 0]} enableDamping dampingFactor={0.075} enablePan={false} minPolarAngle={0.35} maxPolarAngle={Math.PI / 2 - 0.05} minAzimuthAngle={-Infinity} maxAzimuthAngle={Infinity} minDistance={3.1} maxDistance={4.2} />
+      <OrbitControls target={portraitViewport ? [0.3, 1.25, 0] : [0, 1.25, 0]} enableDamping dampingFactor={0.075} enablePan={false} minPolarAngle={0.35} maxPolarAngle={Math.PI / 2 - 0.05} minAzimuthAngle={-Infinity} maxAzimuthAngle={Infinity} minDistance={3.1} maxDistance={4.2} />
     </>
   );
 }
@@ -781,11 +785,6 @@ export default function InteractiveTvRuntime({ about, experience, certificates, 
       <nav className="tv-a11y-controls" aria-label="TV remote keyboard controls">
         {channels.map((item) => <button key={item.id} type="button" onClick={() => changeChannel(item.id)}>{item.label}</button>)}
       </nav>
-      <div className="tv-scene-status" aria-live="polite">
-        <span className={powered ? "tv-status-on" : "tv-status-off"} />
-        <span>{channels.find((item) => item.id === channel)?.label}</span>
-        {totalPages > 1 && <span>{page + 1} / {totalPages}</span>}
-      </div>
     </main>
   );
 }
