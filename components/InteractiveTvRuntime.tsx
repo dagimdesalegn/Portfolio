@@ -3,13 +3,13 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, OrbitControls, RoundedBox, useGLTF } from "@react-three/drei";
-import { a, useSpring } from "@react-spring/three";
 import * as THREE from "three";
 import type { Certificate, Experience } from "@/lib/content";
 import type { GithubProject } from "@/lib/github";
+import { ArrowRight, ChevronLeft, ChevronRight, Expand, LampDesk, Minus, Power, Plus, Volume2, VolumeX, X } from "lucide-react";
 
 type TvChannel = "about" | "skills" | "projects" | "experience" | "certificates" | "contact";
-type ModelAvailability = { room: boolean; remote: boolean };
+type ModelAvailability = { room: boolean };
 
 type SocialLink = { label: string; href: string };
 export type TvPortfolioData = {
@@ -45,34 +45,27 @@ const socialLinks: SocialLink[] = [
   { label: "Instagram", href: "instagram.com/dagiiyo" },
 ];
 
-const modelPaths = {
-  room: "/models/living-room.glb",
-  remote: "/models/tv-remote.glb",
-} as const;
+const modelPaths = { room: "/models/living-room.glb" } as const;
 
 function wrapText(context: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number, maxLines: number) {
   const words = text.replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
   let line = "";
   let lines = 0;
   for (const word of words) {
-    const testLine = line ? `${line} ${word}` : word;
-    if (context.measureText(testLine).width > maxWidth && line) {
+    const candidate = line ? `${line} ${word}` : word;
+    if (context.measureText(candidate).width > maxWidth && line) {
       context.fillText(line, x, y + lines * lineHeight);
       lines += 1;
       line = word;
       if (lines >= maxLines - 1) break;
     } else {
-      line = testLine;
+      line = candidate;
     }
   }
   if (line && lines < maxLines) {
-    const remaining = words.join(" ");
     const shown = lines === maxLines - 1 && context.measureText(`${line}...`).width > maxWidth ? `${line.slice(0, Math.max(12, line.length - 4))}...` : line;
     context.fillText(shown, x, y + lines * lineHeight);
-    lines += 1;
-    return { lines, hasMore: words.length > shown.split(" ").length || remaining.length > shown.length };
   }
-  return { lines, hasMore: true };
 }
 
 function getSkills(data: TvPortfolioData) {
@@ -161,7 +154,6 @@ function drawPortfolioScreen(context: CanvasRenderingContext2D, props: ScreenPro
   context.fillStyle = "#020504";
   context.fillRect(0, 0, 1024, 576);
   if (!props.powered && brightness < 0.01) return;
-
   context.save();
   context.globalAlpha = brightness;
   const pages = pageCount(props.data, props.channel);
@@ -396,7 +388,7 @@ function createWalnutTexture() {
 }
 
 function useModelAvailability() {
-  const [available, setAvailable] = useState<ModelAvailability>({ room: false, remote: false });
+  const [available, setAvailable] = useState<ModelAvailability>({ room: false });
   useEffect(() => {
     let active = true;
     const entries = Object.entries(modelPaths) as [keyof ModelAvailability, string][];
@@ -415,7 +407,7 @@ function useModelAvailability() {
   return available;
 }
 
-function ModelAsset({ path, kind }: { path: string; kind: "room" | "remote" }) {
+function ModelAsset({ path }: { path: string }) {
   const { scene } = useGLTF(path);
   const object = useMemo(() => {
     const clone = scene.clone(true);
@@ -423,13 +415,11 @@ function ModelAsset({ path, kind }: { path: string; kind: "room" | "remote" }) {
     const bounds = new THREE.Box3().setFromObject(clone);
     const size = bounds.getSize(new THREE.Vector3());
     const center = bounds.getCenter(new THREE.Vector3());
-    const scale = kind === "room"
-      ? Math.min(9 / Math.max(size.x, 0.01), 4.2 / Math.max(size.y, 0.01), 9 / Math.max(size.z, 0.01))
-      : 1.65 / Math.max(size.y, 0.01);
+    const scale = Math.min(9 / Math.max(size.x, 0.01), 4.2 / Math.max(size.y, 0.01), 9 / Math.max(size.z, 0.01));
     clone.scale.multiplyScalar(scale);
     clone.position.x -= center.x * scale;
     clone.position.z -= center.z * scale;
-    clone.position.y -= (kind === "room" ? bounds.min.y : center.y) * scale;
+    clone.position.y -= bounds.min.y * scale;
     clone.traverse((child) => {
       if (child instanceof THREE.Mesh) {
         child.castShadow = true;
@@ -437,7 +427,7 @@ function ModelAsset({ path, kind }: { path: string; kind: "room" | "remote" }) {
       }
     });
     return clone;
-  }, [kind, scene]);
+  }, [scene]);
   return <primitive object={object} dispose={null} />;
 }
 
@@ -445,7 +435,7 @@ function RoomArchitecture({ hasModel }: { hasModel: boolean }) {
   const wall = useMemo(() => new THREE.MeshStandardMaterial({ color: "#d4c6ad", roughness: 0.82 }), []);
   const floor = useMemo(() => new THREE.MeshStandardMaterial({ color: "#322d27", roughness: 0.72 }), []);
   const trim = useMemo(() => new THREE.MeshStandardMaterial({ color: "#74583f", roughness: 0.56 }), []);
-  if (hasModel) return <Suspense fallback={null}><group position={[0, 0, -0.5]}><ModelAsset path={modelPaths.room} kind="room" /></group></Suspense>;
+  if (hasModel) return <Suspense fallback={null}><group position={[0, 0, -0.5]}><ModelAsset path={modelPaths.room} /></group></Suspense>;
 
   return (
     <group>
@@ -530,10 +520,6 @@ function RoomLamp({ enabled }: { enabled: boolean }) {
 }
 
 function Television({ screen }: { screen: ScreenProps }) {
-  const glow = useRef<THREE.PointLight>(null);
-  useFrame((_, delta) => {
-    if (glow.current) glow.current.intensity = THREE.MathUtils.damp(glow.current.intensity, screen.powered ? 4.2 : 0, 2.8, delta);
-  });
   return (
     <group>
       <RoundedBox args={[2.52, 1.48, 0.13]} radius={0.065} smoothness={7} position={[0, 1.8, -0.045]} castShadow receiveShadow>
@@ -548,137 +534,7 @@ function Television({ screen }: { screen: ScreenProps }) {
       <RoundedBox args={[0.62, 0.025, 0.11]} radius={0.012} smoothness={3} position={[-0.88, 0.974, 0.22]} castShadow><meshStandardMaterial color="#adb5b1" metalness={0.8} roughness={0.24} /></RoundedBox>
       <RoundedBox args={[0.62, 0.025, 0.11]} radius={0.012} smoothness={3} position={[0.88, 0.974, 0.22]} castShadow><meshStandardMaterial color="#adb5b1" metalness={0.8} roughness={0.24} /></RoundedBox>
       <PowerIndicator powered={screen.powered} />
-      <pointLight ref={glow} position={[0, 1.78, 0.42]} color="#a1e9cf" intensity={0} distance={3.1} decay={2} />
     </group>
-  );
-}
-
-function createKeyTexture(label: string) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 128;
-  canvas.height = 64;
-  const context = canvas.getContext("2d");
-  if (context) {
-    context.clearRect(0, 0, 128, 64);
-    context.fillStyle = "rgba(244, 239, 223, .96)";
-    context.font = `700 ${label.length > 4 ? 17 : 23}px Arial, sans-serif`;
-    context.textAlign = "center";
-    context.textBaseline = "middle";
-    context.fillText(label, 64, 32, 118);
-  }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
-}
-
-function RemoteKey({ label, x, y, color = "#353b38", onPress, onHover, ghost = false }: { label: string; x: number; y: number; color?: string; onPress: () => void; onHover: (value: boolean) => void; ghost?: boolean }) {
-  const [hovered, setHovered] = useState(false);
-  const [pressed, setPressed] = useState(false);
-  const animation = useSpring({
-    pressZ: pressed ? -0.035 : hovered ? 0.018 : 0,
-    scale: hovered ? 1.06 : 1,
-    config: { mass: 0.72, tension: 360, friction: 19 },
-  });
-  const labelTexture = useMemo(() => createKeyTexture(label), [label]);
-  const setHover = (value: boolean) => {
-    setHovered(value);
-    onHover(value);
-  };
-  return (
-    <a.group position={[x, y, 0.097]} position-z={animation.pressZ} scale={animation.scale}>
-      <RoundedBox
-        args={[0.19, 0.13, 0.055]}
-        radius={0.025}
-        smoothness={4}
-        castShadow={!ghost}
-        onPointerOver={(event) => { event.stopPropagation(); setHover(true); }}
-        onPointerOut={(event) => { event.stopPropagation(); setHover(false); setPressed(false); }}
-        onPointerDown={(event) => { event.stopPropagation(); setPressed(true); }}
-        onPointerUp={(event) => { event.stopPropagation(); setPressed(false); }}
-        onClick={(event) => { event.stopPropagation(); onPress(); }}
-      >
-        <meshStandardMaterial color={ghost ? "#ffffff" : color} transparent={ghost} opacity={ghost ? 0.001 : 1} emissive={ghost ? "#000000" : hovered ? "#b0d7b6" : "#000000"} emissiveIntensity={hovered && !ghost ? 0.3 : 0} metalness={0.25} roughness={0.28} />
-      </RoundedBox>
-      {!ghost && <mesh position={[0, 0, 0.029]}><planeGeometry args={[0.145, 0.071]} /><meshBasicMaterial map={labelTexture} transparent toneMapped={false} /></mesh>}
-    </a.group>
-  );
-}
-
-function RemoteButtons({ onPress, activeChannel, powered, onHover, ghost = false }: { onPress: (action: string, channel?: TvChannel) => void; activeChannel: TvChannel; powered: boolean; onHover: (value: boolean) => void; ghost?: boolean }) {
-  return (
-    <>
-      <RemoteKey label="PWR" x={0} y={0.62} color={powered ? "#54413c" : "#553b39"} onPress={() => onPress("power")} onHover={onHover} ghost={ghost} />
-      <RemoteKey label="CH-" x={-0.15} y={0.43} onPress={() => onPress("previous")} onHover={onHover} ghost={ghost} />
-      <RemoteKey label="CH+" x={0.15} y={0.43} onPress={() => onPress("next")} onHover={onHover} ghost={ghost} />
-      {channels.map((item, index) => (
-        <RemoteKey key={item.id} label={String(index + 1)} x={index % 2 === 0 ? -0.15 : 0.15} y={0.22 - Math.floor(index / 2) * 0.17} color={activeChannel === item.id ? "#497257" : "#414844"} onPress={() => onPress("channel", item.id)} onHover={onHover} ghost={ghost} />
-      ))}
-      <RemoteKey label="VOL-" x={-0.15} y={-0.36} onPress={() => onPress("volumeDown")} onHover={onHover} ghost={ghost} />
-      <RemoteKey label="VOL+" x={0.15} y={-0.36} onPress={() => onPress("volumeUp")} onHover={onHover} ghost={ghost} />
-      <RemoteKey label="MUTE" x={-0.15} y={-0.54} onPress={() => onPress("mute")} onHover={onHover} ghost={ghost} />
-      <RemoteKey label="LAMP" x={0.15} y={-0.54} onPress={() => onPress("lamp")} onHover={onHover} ghost={ghost} />
-      <RemoteKey label="INPUT" x={0} y={-0.73} onPress={() => onPress("input")} onHover={onHover} ghost={ghost} />
-    </>
-  );
-}
-
-function ProceduralRemote({ onPress, activeChannel, powered, onHover }: { onPress: (action: string, channel?: TvChannel) => void; activeChannel: TvChannel; powered: boolean; onHover: (value: boolean) => void }) {
-  return (
-    <group>
-      <RoundedBox args={[0.72, 1.86, 0.14]} radius={0.16} smoothness={8} castShadow receiveShadow>
-        <meshPhysicalMaterial color="#252a28" roughness={0.34} metalness={0.22} clearcoat={0.6} clearcoatRoughness={0.2} />
-      </RoundedBox>
-      <RoundedBox args={[0.62, 1.75, 0.055]} radius={0.13} smoothness={8} position={[0, 0, 0.072]}>
-        <meshStandardMaterial color="#343a36" roughness={0.45} metalness={0.15} />
-      </RoundedBox>
-      <mesh position={[0, 0.78, 0.12]}><sphereGeometry args={[0.035, 14, 12]} /><meshStandardMaterial color={powered ? "#88e4ad" : "#ee6257"} emissive={powered ? "#55d88b" : "#c73c34"} emissiveIntensity={0.9} /></mesh>
-      <RemoteButtons onPress={onPress} activeChannel={activeChannel} powered={powered} onHover={onHover} />
-    </group>
-  );
-}
-
-function LoadedRemote({ onPress, onHover, activeChannel, powered }: { onPress: (action: string, channel?: TvChannel) => void; onHover: (value: boolean) => void; activeChannel: TvChannel; powered: boolean }) {
-  const { scene } = useGLTF(modelPaths.remote);
-  const object = useMemo(() => {
-    const clone = scene.clone(true);
-    clone.updateMatrixWorld(true);
-    const bounds = new THREE.Box3().setFromObject(clone);
-    const size = bounds.getSize(new THREE.Vector3());
-    const center = bounds.getCenter(new THREE.Vector3());
-    const scale = 1.7 / Math.max(size.y, size.x, size.z, 0.01);
-    clone.scale.multiplyScalar(scale);
-    clone.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
-    return clone;
-  }, [scene]);
-  return (
-    <group>
-      <primitive object={object} dispose={null} />
-      <RemoteButtons onPress={onPress} activeChannel={activeChannel} powered={powered} onHover={onHover} ghost />
-    </group>
-  );
-}
-
-function RemoteController({ available, activeChannel, powered, onPress }: { available: boolean; activeChannel: TvChannel; powered: boolean; onPress: (action: string, channel?: TvChannel) => void }) {
-  const [hovered, setHovered] = useState(false);
-  const { size } = useThree();
-  const mobileViewport = size.width < 620;
-  const spring = useSpring({
-    positionX: mobileViewport ? (hovered ? 1.58 : 1.65) : (hovered ? 2.05 : 2.15),
-    positionY: mobileViewport ? (hovered ? 1.5 : 1.4) : (hovered ? 1.4 : 1.22),
-    positionZ: hovered ? 0.72 : 0.42,
-    rotationX: hovered ? -0.13 : -0.04,
-    rotationY: hovered ? -0.08 : -0.18,
-    rotationZ: hovered ? 0.1 : 0,
-    scale: mobileViewport ? (hovered ? 1.23 : 1.15) : (hovered ? 1.04 : 1),
-    config: { mass: 1.1, tension: 225, friction: 23 },
-  });
-  const handleHover = (value: boolean) => setHovered(value);
-  return (
-    <a.group position-x={spring.positionX} position-y={spring.positionY} position-z={spring.positionZ} rotation-x={spring.rotationX} rotation-y={spring.rotationY} rotation-z={spring.rotationZ} scale={spring.scale} onPointerOver={() => setHovered(true)} onPointerOut={() => setHovered(false)}>
-      {available
-        ? <Suspense fallback={<ProceduralRemote onPress={onPress} activeChannel={activeChannel} powered={powered} onHover={handleHover} />}><LoadedRemote onPress={onPress} onHover={handleHover} activeChannel={activeChannel} powered={powered} /></Suspense>
-        : <ProceduralRemote onPress={onPress} activeChannel={activeChannel} powered={powered} onHover={handleHover} />}
-    </a.group>
   );
 }
 
@@ -690,7 +546,7 @@ function RoomLighting({ lampEnabled }: { lampEnabled: boolean }) {
       <spotLight position={[3.5, 6.5, 4.8]} angle={0.58} penumbra={0.68} intensity={64} color="#ffe5c7" castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.00015} />
       <directionalLight position={[-4, 4, 2]} intensity={1.3} color="#c7d7c8" />
       <RoomLamp enabled={lampEnabled} />
-      <Suspense fallback={null}><Environment preset="apartment" /></Suspense>
+      <Suspense fallback={null}><Environment preset="apartment" background /></Suspense>
     </>
   );
 }
@@ -708,13 +564,11 @@ function ResponsiveCamera() {
   return null;
 }
 
-function SceneContent({ screen, models, lampEnabled, onRemoteAction }: { screen: ScreenProps; models: ModelAvailability; lampEnabled: boolean; onRemoteAction: (action: string, channel?: TvChannel) => void }) {
+function SceneContent({ screen, models, lampEnabled }: { screen: ScreenProps; models: ModelAvailability; lampEnabled: boolean }) {
   const { size } = useThree();
   const portraitViewport = size.width < 620 || size.width < size.height;
   return (
     <>
-      <color attach="background" args={["#1a201b"]} />
-      <fog attach="fog" args={["#1a201b", 10, 22]} />
       <ResponsiveCamera />
       <RoomLighting lampEnabled={lampEnabled} />
       <group position={portraitViewport ? [-0.2, 0, 0] : [0, 0, 0]}>
@@ -722,10 +576,76 @@ function SceneContent({ screen, models, lampEnabled, onRemoteAction }: { screen:
         <MediaConsole />
         <Television screen={screen} />
       </group>
-      <RemoteController available={models.remote} activeChannel={screen.channel} powered={screen.powered} onPress={onRemoteAction} />
       <ContactShadows position={[0, 0.014, 0]} opacity={0.44} scale={7} blur={2.5} far={3.2} color="#100d0b" />
       <OrbitControls target={portraitViewport ? [0.3, 1.25, 0] : [0, 1.25, 0]} enableDamping dampingFactor={0.075} enablePan={false} minPolarAngle={0.35} maxPolarAngle={Math.PI / 2 - 0.05} minAzimuthAngle={-Infinity} maxAzimuthAngle={Infinity} minDistance={3.1} maxDistance={4.2} />
     </>
+  );
+}
+
+function ChannelContent({ data, channel }: { data: TvPortfolioData; channel: TvChannel }) {
+  if (channel === "about") {
+    return (
+      <div className="tv-fullscreen-about">
+        <div><p className="tv-reader-kicker">{data.about.eyebrow}</p><h2>{data.about.title}</h2>{data.about.body.split(/\r?\n\s*\r?\n/).filter(Boolean).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
+        <img src="/profile.jpg" alt="Dagim Desalegn" />
+      </div>
+    );
+  }
+  if (channel === "skills") {
+    const skills = getSkills(data);
+    return <><p className="tv-reader-intro">Technologies and tools gathered from published projects and experience.</p>{skills.length ? <ul className="tv-reader-skills">{skills.map((skill) => <li key={skill}>{skill}</li>)}</ul> : <p>No skills are published yet.</p>}</>;
+  }
+  if (channel === "projects") {
+    return data.projects.length ? <div className="tv-reader-records">{data.projects.map((project) => <article key={project.id}><div><p className="tv-reader-kicker">{project.language || "Project"}</p><h2>{project.name}</h2><p>{project.description || project.topics.join(" / ")}</p></div><a href={project.production_url || project.html_url} target="_blank" rel="noreferrer">Open project <ArrowRight size={16} /></a></article>)}</div> : <p>No featured projects are published yet.</p>;
+  }
+  if (channel === "experience") {
+    return data.experience.length ? <div className="tv-reader-records">{data.experience.map((item) => <article key={item.id}><div><p className="tv-reader-kicker">{item.company} / {item.period}</p><h2>{item.role}</h2><p>{item.description}</p>{item.technologies?.length ? <p className="tv-reader-meta">{item.technologies.join(" · ")}</p> : null}</div></article>)}</div> : <p>No experience is published yet.</p>;
+  }
+  if (channel === "certificates") {
+    return data.certificates.length ? <div className="tv-reader-records">{data.certificates.map((item) => <article key={item.id}><div><p className="tv-reader-kicker">{item.issuer}{item.date ? ` / ${item.date}` : ""}</p><h2>{item.title}</h2><p>{item.description || item.credentialId}</p></div>{item.credentialUrl ? <a href={item.credentialUrl} target="_blank" rel="noreferrer">Verify <ArrowRight size={16} /></a> : null}</article>)}</div> : <p>No certificates are published yet.</p>;
+  }
+  return <div className="tv-reader-socials">{socialLinks.map((item) => <a key={item.label} href={`https://${item.href}`} target="_blank" rel="noreferrer">{item.label}<span>{item.href}</span><ArrowRight size={16} /></a>)}</div>;
+}
+
+function FullScreenReader({ data, channel, onClose }: { data: TvPortfolioData; channel: TvChannel; onClose: () => void }) {
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [onClose]);
+  return (
+    <div className="tv-reader-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <section className="tv-reader-dialog" role="dialog" aria-modal="true" aria-labelledby="tv-reader-title">
+        <header className="tv-reader-header"><div><span className="tv-reader-kicker">DAGIM DESALEGN / TELEVISION</span><h1 id="tv-reader-title">{channels.find((item) => item.id === channel)?.label}</h1></div><button type="button" className="tv-reader-close" onClick={onClose} aria-label="Close fullscreen content"><X size={21} /></button></header>
+        <div className="tv-reader-content"><ChannelContent data={data} channel={channel} /></div>
+      </section>
+    </div>
+  );
+}
+
+function TvRemotePanel({ channel, powered, volume, muted, lampEnabled, onAction }: { channel: TvChannel; powered: boolean; volume: number; muted: boolean; lampEnabled: boolean; onAction: (action: string, channel?: TvChannel) => void }) {
+  return (
+    <aside className="tv-control-remote" aria-label="Television remote control">
+      <div className="tv-control-heading"><span className={`tv-control-power-light ${powered ? "is-on" : ""}`} /><span>SMART TV / CONTROL</span></div>
+      <button type="button" className={`tv-control-power ${powered ? "is-on" : ""}`} onClick={() => onAction("power")} aria-pressed={powered}><Power size={18} /><span>{powered ? "Power off" : "Power on"}</span></button>
+      <div className="tv-control-channel-grid" role="group" aria-label="Portfolio channels">
+        {channels.map((item) => <button key={item.id} type="button" className={`tv-control-channel ${channel === item.id ? "is-selected" : ""}`} onClick={() => onAction("channel", item.id)} aria-pressed={channel === item.id}><span>{item.number}</span><b>{item.label}</b></button>)}
+      </div>
+      <div className="tv-control-transport">
+        <button type="button" onClick={() => onAction("previousPage")} aria-label="Previous screen page"><ChevronLeft size={17} /></button>
+        <button type="button" onClick={() => onAction("nextPage")} aria-label="Next screen page"><ChevronRight size={17} /></button>
+        <button type="button" onClick={() => onAction("volumeDown")} aria-label="Volume down"><Minus size={16} /></button>
+        <button type="button" onClick={() => onAction("volumeUp")} aria-label="Volume up"><Plus size={16} /></button>
+      </div>
+      <div className="tv-control-volume"><span>{muted ? "MUTED" : "VOLUME"}</span><div><i style={{ width: `${muted ? 0 : volume}%` }} /></div><button type="button" onClick={() => onAction("mute")} aria-label={muted ? "Unmute" : "Mute"}>{muted ? <VolumeX size={16} /> : <Volume2 size={16} />}</button></div>
+      <button type="button" className="tv-control-fullscreen" onClick={() => onAction("fullscreen")}><Expand size={16} /><span>Read full screen</span></button>
+      <button type="button" className={`tv-control-lamp ${lampEnabled ? "is-on" : ""}`} onClick={() => onAction("lamp")} aria-pressed={lampEnabled}><LampDesk size={16} /><span>Room light</span></button>
+    </aside>
   );
 }
 
@@ -738,6 +658,7 @@ export default function InteractiveTvRuntime({ about, experience, certificates, 
   const [muted, setMuted] = useState(false);
   const [volumeVisible, setVolumeVisible] = useState(false);
   const [lampEnabled, setLampEnabled] = useState(true);
+  const [screenExpanded, setScreenExpanded] = useState(false);
   const volumeTimer = useRef<number | null>(null);
   const data = useMemo(() => ({ about, experience, certificates, projects }), [about, experience, certificates, projects]);
 
@@ -767,7 +688,9 @@ export default function InteractiveTvRuntime({ about, experience, certificates, 
     if (action === "channel" && requestedChannel) changeChannel(requestedChannel);
     if (action === "next") changeChannel(channels[(channels.findIndex((item) => item.id === channel) + 1) % channels.length].id);
     if (action === "previous") changeChannel(channels[(channels.findIndex((item) => item.id === channel) + channels.length - 1) % channels.length].id);
-    if (action === "input") changePage(1);
+    if (action === "previousPage") changePage(-1);
+    if (action === "nextPage") changePage(1);
+    if (action === "fullscreen") setScreenExpanded(true);
     if (action === "volumeUp") { setVolume((current) => Math.min(100, current + 5)); setMuted(false); showVolume(); }
     if (action === "volumeDown") { setVolume((current) => Math.max(0, current - 5)); showVolume(); }
     if (action === "mute") { setMuted((current) => !current); showVolume(); }
@@ -779,9 +702,11 @@ export default function InteractiveTvRuntime({ about, experience, certificates, 
     <main className="smart-tv-page" aria-label="Interactive television and portfolio">
       <div className="smart-tv-stage">
         <Canvas shadows camera={{ position: [0, 1.4, 4.2], fov: 45 }} dpr={[1, 1.65]} gl={{ antialias: true, powerPreference: "high-performance" }}>
-          <SceneContent screen={screen} models={models} lampEnabled={lampEnabled} onRemoteAction={onRemoteAction} />
+          <SceneContent screen={screen} models={models} lampEnabled={lampEnabled} />
         </Canvas>
       </div>
+      <TvRemotePanel channel={channel} powered={powered} volume={volume} muted={muted} lampEnabled={lampEnabled} onAction={onRemoteAction} />
+      {screenExpanded && <FullScreenReader data={data} channel={channel} onClose={() => setScreenExpanded(false)} />}
       <nav className="tv-a11y-controls" aria-label="TV remote keyboard controls">
         {channels.map((item) => <button key={item.id} type="button" onClick={() => changeChannel(item.id)}>{item.label}</button>)}
       </nav>
