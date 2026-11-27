@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, OrbitControls, RoundedBox, useGLTF } from "@react-three/drei";
 import { a, useSpring } from "@react-spring/three";
 import * as THREE from "three";
@@ -9,7 +9,7 @@ import type { Certificate, Experience } from "@/lib/content";
 import type { GithubProject } from "@/lib/github";
 
 type TvChannel = "about" | "skills" | "projects" | "experience" | "certificates" | "contact";
-type ModelAvailability = { room: boolean; reader: boolean; remote: boolean };
+type ModelAvailability = { room: boolean; remote: boolean };
 
 type SocialLink = { label: string; href: string };
 export type TvPortfolioData = {
@@ -47,7 +47,6 @@ const socialLinks: SocialLink[] = [
 
 const modelPaths = {
   room: "/models/living-room.glb",
-  reader: "/models/person-reading-magazine.glb",
   remote: "/models/tv-remote.glb",
 } as const;
 
@@ -158,7 +157,7 @@ function drawRecord(context: CanvasRenderingContext2D, title: string, meta: stri
   wrapText(context, body, 66, y + 27, 865, 18, 3);
 }
 
-function drawPortfolioScreen(context: CanvasRenderingContext2D, props: ScreenProps, time: number, brightness: number) {
+function drawPortfolioScreen(context: CanvasRenderingContext2D, props: ScreenProps, time: number, brightness: number, portrait: HTMLImageElement | null) {
   context.fillStyle = "#020504";
   context.fillRect(0, 0, 1024, 576);
   if (!props.powered && brightness < 0.01) return;
@@ -175,9 +174,36 @@ function drawPortfolioScreen(context: CanvasRenderingContext2D, props: ScreenPro
     const visibleParagraphs = paragraphs.slice(page * 2, page * 2 + 2);
     visibleParagraphs.forEach((paragraph, index) => {
       context.fillStyle = "rgba(239, 236, 220, .83)";
-      context.font = "400 17px Arial, sans-serif";
-      wrapText(context, paragraph, 52, 231 + index * 138, 875, 29, 4);
+      context.font = "400 15px Arial, sans-serif";
+      wrapText(context, paragraph, 52, 222 + index * 126, portrait ? 565 : 865, 25, 4);
     });
+    if (portrait) {
+      const sourceAspect = portrait.naturalWidth / portrait.naturalHeight;
+      const target = { x: 682, y: 170, width: 270, height: 330 };
+      const targetAspect = target.width / target.height;
+      const source = sourceAspect > targetAspect
+        ? { x: (portrait.naturalWidth - portrait.naturalHeight * targetAspect) / 2, y: 0, width: portrait.naturalHeight * targetAspect, height: portrait.naturalHeight }
+        : { x: 0, y: (portrait.naturalHeight - portrait.naturalWidth / targetAspect) / 2, width: portrait.naturalWidth, height: portrait.naturalWidth / targetAspect };
+      context.save();
+      context.beginPath();
+      context.roundRect(target.x, target.y, target.width, target.height, 13);
+      context.clip();
+      context.drawImage(portrait, source.x, source.y, source.width, source.height, target.x, target.y, target.width, target.height);
+      const shade = context.createLinearGradient(target.x, target.y, target.x, target.y + target.height);
+      shade.addColorStop(0.55, "rgba(7, 13, 10, 0)");
+      shade.addColorStop(1, "rgba(7, 13, 10, .78)");
+      context.fillStyle = shade;
+      context.fillRect(target.x, target.y, target.width, target.height);
+      context.restore();
+      context.strokeStyle = "rgba(225, 233, 211, .35)";
+      context.lineWidth = 1;
+      context.beginPath();
+      context.roundRect(target.x, target.y, target.width, target.height, 13);
+      context.stroke();
+      context.fillStyle = "#f1eddf";
+      context.font = "600 15px Arial, sans-serif";
+      context.fillText("DAGIM DESALEGN", target.x + 17, target.y + target.height - 23);
+    }
   } else if (props.channel === "skills") {
     const skills = getSkills(props.data).slice(page * 15, page * 15 + 15);
     drawTitle(context, "Skills and tools", "Extracted from the published project topics and experience records");
@@ -290,9 +316,18 @@ function TvScreen(props: ScreenProps) {
     value.magFilter = THREE.LinearFilter;
     return value;
   }, [canvas]);
+  const [portrait, setPortrait] = useState<HTMLImageElement | null>(null);
   const elapsed = useRef(0);
   const frameTime = useRef(0);
   const brightness = useRef(0);
+
+  useEffect(() => {
+    let active = true;
+    const image = new Image();
+    image.onload = () => { if (active) setPortrait(image); };
+    image.src = "/profile.jpg";
+    return () => { active = false; image.onload = null; };
+  }, []);
 
   useFrame((_, delta) => {
     elapsed.current += delta;
@@ -302,7 +337,7 @@ function TvScreen(props: ScreenProps) {
     frameTime.current = 0;
     const context = canvas.getContext("2d");
     if (!context) return;
-    drawPortfolioScreen(context, props, elapsed.current, brightness.current);
+    drawPortfolioScreen(context, props, elapsed.current, brightness.current, portrait);
     texture.needsUpdate = true;
   });
 
@@ -361,7 +396,7 @@ function createWalnutTexture() {
 }
 
 function useModelAvailability() {
-  const [available, setAvailable] = useState<ModelAvailability>({ room: false, reader: false, remote: false });
+  const [available, setAvailable] = useState<ModelAvailability>({ room: false, remote: false });
   useEffect(() => {
     let active = true;
     const entries = Object.entries(modelPaths) as [keyof ModelAvailability, string][];
@@ -380,7 +415,7 @@ function useModelAvailability() {
   return available;
 }
 
-function ModelAsset({ path, kind }: { path: string; kind: "room" | "reader" | "remote" }) {
+function ModelAsset({ path, kind }: { path: string; kind: "room" | "remote" }) {
   const { scene } = useGLTF(path);
   const object = useMemo(() => {
     const clone = scene.clone(true);
@@ -390,7 +425,7 @@ function ModelAsset({ path, kind }: { path: string; kind: "room" | "reader" | "r
     const center = bounds.getCenter(new THREE.Vector3());
     const scale = kind === "room"
       ? Math.min(9 / Math.max(size.x, 0.01), 4.2 / Math.max(size.y, 0.01), 9 / Math.max(size.z, 0.01))
-      : kind === "reader" ? 1.7 / Math.max(size.y, 0.01) : 1.65 / Math.max(size.y, 0.01);
+      : 1.65 / Math.max(size.y, 0.01);
     clone.scale.multiplyScalar(scale);
     clone.position.x -= center.x * scale;
     clone.position.z -= center.z * scale;
@@ -540,7 +575,7 @@ function RemoteKey({ label, x, y, color = "#353b38", onPress, onHover, ghost = f
   const [hovered, setHovered] = useState(false);
   const [pressed, setPressed] = useState(false);
   const animation = useSpring({
-    position: [0, 0, pressed ? -0.035 : hovered ? 0.018 : 0],
+    pressZ: pressed ? -0.035 : hovered ? 0.018 : 0,
     scale: hovered ? 1.06 : 1,
     config: { mass: 0.72, tension: 360, friction: 19 },
   });
@@ -550,7 +585,7 @@ function RemoteKey({ label, x, y, color = "#353b38", onPress, onHover, ghost = f
     onHover(value);
   };
   return (
-    <a.group position={[x, y, 0.097]} position-z={animation.position.to((value) => value)} scale={animation.scale}>
+    <a.group position={[x, y, 0.097]} position-z={animation.pressZ} scale={animation.scale}>
       <RoundedBox
         args={[0.19, 0.13, 0.055]}
         radius={0.025}
@@ -576,7 +611,7 @@ function RemoteButtons({ onPress, activeChannel, powered, onHover, ghost = false
       <RemoteKey label="CH-" x={-0.15} y={0.43} onPress={() => onPress("previous")} onHover={onHover} ghost={ghost} />
       <RemoteKey label="CH+" x={0.15} y={0.43} onPress={() => onPress("next")} onHover={onHover} ghost={ghost} />
       {channels.map((item, index) => (
-        <RemoteKey key={item.id} label={item.number} x={index % 2 === 0 ? -0.15 : 0.15} y={0.22 - Math.floor(index / 2) * 0.17} color={activeChannel === item.id ? "#497257" : "#414844"} onPress={() => onPress("channel", item.id)} onHover={onHover} ghost={ghost} />
+        <RemoteKey key={item.id} label={["ABT", "SKL", "PRJ", "EXP", "CERT", "CON"][index]} x={index % 2 === 0 ? -0.15 : 0.15} y={0.22 - Math.floor(index / 2) * 0.17} color={activeChannel === item.id ? "#497257" : "#414844"} onPress={() => onPress("channel", item.id)} onHover={onHover} ghost={ghost} />
       ))}
       <RemoteKey label="VOL-" x={-0.15} y={-0.36} onPress={() => onPress("volumeDown")} onHover={onHover} ghost={ghost} />
       <RemoteKey label="VOL+" x={0.15} y={-0.36} onPress={() => onPress("volumeUp")} onHover={onHover} ghost={ghost} />
@@ -625,14 +660,16 @@ function LoadedRemote({ onPress, onHover, activeChannel, powered }: { onPress: (
 
 function RemoteController({ available, activeChannel, powered, onPress }: { available: boolean; activeChannel: TvChannel; powered: boolean; onPress: (action: string, channel?: TvChannel) => void }) {
   const [hovered, setHovered] = useState(false);
+  const { size } = useThree();
+  const mobileViewport = size.width < 620;
   const spring = useSpring({
-    positionX: hovered ? 2.05 : 2.15,
-    positionY: hovered ? 1.4 : 1.22,
+    positionX: mobileViewport ? (hovered ? 1.43 : 1.52) : (hovered ? 2.05 : 2.15),
+    positionY: mobileViewport ? (hovered ? 1.5 : 1.4) : (hovered ? 1.4 : 1.22),
     positionZ: hovered ? 0.72 : 0.42,
     rotationX: hovered ? -0.13 : -0.04,
     rotationY: hovered ? -0.08 : -0.18,
     rotationZ: hovered ? 0.1 : 0,
-    scale: hovered ? 1.04 : 1,
+    scale: mobileViewport ? (hovered ? 1.54 : 1.44) : (hovered ? 1.04 : 1),
     config: { mass: 1.1, tension: 225, friction: 23 },
   });
   const handleHover = (value: boolean) => setHovered(value);
@@ -643,56 +680,6 @@ function RemoteController({ available, activeChannel, powered, onPress }: { avai
         : <ProceduralRemote onPress={onPress} activeChannel={activeChannel} powered={powered} onHover={handleHover} />}
     </a.group>
   );
-}
-
-function ReaderFallback() {
-  const faceTexture = useMemo(() => {
-    const canvas = document.createElement("canvas");
-    canvas.width = 128;
-    canvas.height = 160;
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    const image = new Image();
-    image.onload = () => {
-      const context = canvas.getContext("2d");
-      if (!context) return;
-      context.beginPath();
-      context.ellipse(64, 80, 62, 78, 0, 0, Math.PI * 2);
-      context.clip();
-      context.drawImage(image, 298, 425, 300, 375, 0, 0, 128, 160);
-      texture.needsUpdate = true;
-    };
-    image.src = "/profile.jpg";
-    return texture;
-  }, []);
-  const fabric = useMemo(() => new THREE.MeshStandardMaterial({ color: "#c96d4e", roughness: 0.76 }), []);
-  const skin = useMemo(() => new THREE.MeshStandardMaterial({ color: "#8e573d", roughness: 0.92, flatShading: true }), []);
-  const wood = useMemo(() => new THREE.MeshStandardMaterial({ color: "#68452f", roughness: 0.58 }), []);
-  return (
-    <group position={[-2.25, 0, 0.5]}>
-      <RoundedBox args={[0.95, 0.14, 0.8]} radius={0.09} smoothness={5} position={[0, 0.72, 0]} castShadow receiveShadow material={wood} />
-      <RoundedBox args={[0.86, 0.82, 0.14]} radius={0.08} smoothness={5} position={[0, 1.1, -0.31]} castShadow receiveShadow material={wood} />
-      <mesh position={[-0.36, 0.33, 0.22]} rotation={[0, 0, -0.08]} castShadow><cylinderGeometry args={[0.035, 0.045, 0.65, 8]} /><meshStandardMaterial color="#765c43" /></mesh>
-      <mesh position={[0.36, 0.33, 0.22]} rotation={[0, 0, 0.08]} castShadow><cylinderGeometry args={[0.035, 0.045, 0.65, 8]} /><meshStandardMaterial color="#765c43" /></mesh>
-      <group position={[0, 0.78, 0.04]}>
-        <mesh position={[0, 0.55, 0]} rotation={[0.08, 0, -0.08]} castShadow><capsuleGeometry args={[0.27, 0.5, 5, 9]} /><meshStandardMaterial color={fabric.color} roughness={0.78} /></mesh>
-        <mesh position={[0, 1.23, 0.01]} castShadow><icosahedronGeometry args={[0.22, 2]} /><primitive object={skin} attach="material" /></mesh>
-        <mesh position={[0, 1.23, 0.205]}><planeGeometry args={[0.28, 0.35]} /><meshBasicMaterial map={faceTexture} transparent toneMapped={false} /></mesh>
-        <mesh position={[0, 1.42, -0.015]} scale={[1.06, 0.58, 1]} castShadow><icosahedronGeometry args={[0.225, 1]} /><meshStandardMaterial color="#251d1a" flatShading roughness={1} /></mesh>
-        <mesh position={[-0.24, 0.08, 0.2]} rotation={[0.2, 0, -0.3]} castShadow><capsuleGeometry args={[0.07, 0.4, 4, 7]} /><meshStandardMaterial color={fabric.color} /></mesh>
-        <mesh position={[0.24, 0.08, 0.2]} rotation={[0.2, 0, 0.3]} castShadow><capsuleGeometry args={[0.07, 0.4, 4, 7]} /><meshStandardMaterial color={fabric.color} /></mesh>
-        <mesh position={[-0.18, -0.22, 0.46]} rotation={[-0.1, 0, 0.1]} castShadow><capsuleGeometry args={[0.075, 0.4, 4, 7]} /><meshStandardMaterial color="#252725" roughness={0.84} /></mesh>
-        <mesh position={[0.18, -0.25, 0.43]} rotation={[-0.08, 0, -0.12]} castShadow><capsuleGeometry args={[0.075, 0.4, 4, 7]} /><meshStandardMaterial color="#252725" roughness={0.84} /></mesh>
-        <RoundedBox args={[0.44, 0.025, 0.3]} radius={0.014} smoothness={3} position={[0, 0.04, 0.57]} rotation={[0.05, 0, -0.14]} castShadow><meshStandardMaterial color="#e4d7bd" roughness={0.42} /></RoundedBox>
-        <mesh position={[0.01, 0.058, 0.57]} rotation={[0.05, 0, -0.14]}><planeGeometry args={[0.4, 0.25]} /><meshStandardMaterial color="#b7674c" roughness={0.48} /></mesh>
-      </group>
-    </group>
-  );
-}
-
-function Reader({ available }: { available: boolean }) {
-  if (available) return <Suspense fallback={<ReaderFallback />}><group position={[-2.25, 0.05, 0.5]}><ModelAsset path={modelPaths.reader} kind="reader" /></group></Suspense>;
-  return <ReaderFallback />;
 }
 
 function RoomLighting({ lampEnabled }: { lampEnabled: boolean }) {
@@ -708,16 +695,29 @@ function RoomLighting({ lampEnabled }: { lampEnabled: boolean }) {
   );
 }
 
+function ResponsiveCamera() {
+  const { camera, size } = useThree();
+  useEffect(() => {
+    const portraitViewport = size.width < 620;
+    camera.position.set(0, portraitViewport ? 1.55 : 1.4, 4.2);
+    if (camera instanceof THREE.PerspectiveCamera) {
+      camera.fov = portraitViewport ? 88 : 45;
+      camera.updateProjectionMatrix();
+    }
+  }, [camera, size.width]);
+  return null;
+}
+
 function SceneContent({ screen, models, lampEnabled, onRemoteAction }: { screen: ScreenProps; models: ModelAvailability; lampEnabled: boolean; onRemoteAction: (action: string, channel?: TvChannel) => void }) {
   return (
     <>
       <color attach="background" args={["#1a201b"]} />
       <fog attach="fog" args={["#1a201b", 10, 22]} />
+      <ResponsiveCamera />
       <RoomLighting lampEnabled={lampEnabled} />
       <RoomArchitecture hasModel={models.room} />
       <MediaConsole />
       <Television screen={screen} />
-      <Reader available={models.reader} />
       <RemoteController available={models.remote} activeChannel={screen.channel} powered={screen.powered} onPress={onRemoteAction} />
       <ContactShadows position={[0, 0.014, 0]} opacity={0.44} scale={7} blur={2.5} far={3.2} color="#100d0b" />
       <OrbitControls target={[0, 1.25, 0]} enableDamping dampingFactor={0.075} enablePan={false} minPolarAngle={0.35} maxPolarAngle={Math.PI / 2 - 0.05} minAzimuthAngle={-Infinity} maxAzimuthAngle={Infinity} minDistance={3.1} maxDistance={4.2} />
@@ -753,7 +753,13 @@ export default function InteractiveTvRuntime({ about, experience, certificates, 
   };
   const changePage = (amount: number) => setPage((current) => (current + amount + totalPages) % totalPages);
   const onRemoteAction = (action: string, requestedChannel?: TvChannel) => {
-    if (action === "power") setPowered((current) => !current);
+    if (action === "power") {
+      if (!powered) {
+        setChannel("about");
+        setPage(0);
+      }
+      setPowered(!powered);
+    }
     if (action === "channel" && requestedChannel) changeChannel(requestedChannel);
     if (action === "next") changeChannel(channels[(channels.findIndex((item) => item.id === channel) + 1) % channels.length].id);
     if (action === "previous") changeChannel(channels[(channels.findIndex((item) => item.id === channel) + channels.length - 1) % channels.length].id);
