@@ -1,20 +1,20 @@
 # Portfolio
 
-## The Room hero
+## Smart TV home scene
 
-The home route presents only the client-side Three.js cutaway room: orbital spheres, instanced dust, the seated portrait avatar, and DOM-rendered content on the TV. The former section components remain in the repository but are intentionally not mounted on the homepage. The full resume is available to screen readers, while visitors browse compact summaries through the room's remote. Scene code lives in `components/RoomScene.tsx`; channel content and controls live in `components/RoomHero.tsx`.
+The home route renders only `components/InteractiveTvScene.tsx`: a React Three Fiber scene with a procedural walnut media console, beveled OLED television, metallic V-feet, studio lighting, shadows, and orbit controls. The on-screen picture is a live canvas texture. A compact DOM remote is the only control overlay; the former portfolio sections remain in the repository but are not mounted on the homepage.
 
-### Replace placeholder models
+### Customize the display
 
-Export optimized glTF/GLB assets for the avatar, armchair, television, remote, and satellite dish. In `components/RoomScene.tsx`, find the `TODO(model)` comments and replace the associated placeholder groups with `GLTFLoader` results. Keep the current group origins, camera focus points, TV screen position, avatar breathing hook, and dish servo group so controls and layout continue to work. Put public model files under `public/models/` and load them from `/models/...`.
+Edit `channels` and the `drawAurora`, `drawCoast`, `drawCity`, and `drawGarden` canvas routines in `components/InteractiveTvScene.tsx` to change channel names or visuals. `TvScreen` owns the canvas texture; the remote state controls power, channel, volume, mute, and ambient/color-bar input modes.
 
 ### Add a channel
 
-Add the channel name, number, action URL, and focus key to `channels` in `components/RoomHero.tsx`. Add the corresponding `ChannelName` union member and focus point in `components/RoomScene.tsx`, then add its DOM-rendered copy in the `room-tv-overlay` content switch. Pass any additional server-loaded channel data to `RoomHero` from `app/page.tsx`.
+Add an entry to `channels`, add its canvas drawing function, then update the channel-up/down state cycle. Keep the channel array and drawing routine indices aligned.
 
-### Tune camera focus
+### Tune camera and furniture
 
-Adjust the per-channel vectors in `focusPoints` in `components/RoomScene.tsx`. They are the camera's look-at targets; the camera eases toward them automatically. Room orbit drag is damped and clamped in the same scene component.
+The required desktop camera defaults and `OrbitControls` are in `InteractiveTvScene`. `ResponsiveCamera` widens the view on portrait screens. Adjust `MediaConsole`, `Television`, and `Rod` dimensions and positions to customize the cabinet, screen, and stand feet.
 
 ### Customize the admin studio
 
@@ -22,4 +22,4 @@ The `/admin` login, navigation, content cards, and forms are in `components/Admi
 
 ### Run and deploy
 
-Use the existing commands: `npm run dev` for local work, `npm run build` to validate a production build, and `npm run start` to serve the build. Deploy through the existing Next.js/Vercel setup; the hero is bundled with the app and needs no external model or rendering service. Three.js is installed as a regular dependency. The scene reduces pixel ratio, shadow size, orbital objects, and dust count on lower-capability devices, and switches to the profile image when WebGL is unavailable or reduced motion is requested.
+Use the existing commands: `npm run dev` for local work, `npm run build` to validate a production build, and `npm run start` to serve the build. Deploy through the existing Next.js/Vercel setup. React Three Fiber and Drei power the scene; no external 3D models are required. The city environment preset loads its lighting asset at runtime.

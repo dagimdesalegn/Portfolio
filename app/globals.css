@@ -528,3 +528,47 @@ html[data-room-mode="day"] body { background: #f9f6f0; }
   .admin-login-brand::after { display:none; }
   .admin-nav-item, .admin-content-card, .admin-add-card { transition:none; animation:none; }
 }
+
+.smart-tv-page { position:relative; width:100%; height:100svh; min-height:560px; overflow:hidden; isolation:isolate; background:radial-gradient(ellipse at 50% 40%,#1b3028 0%,#101b16 48%,#07100d 100%); }
+.smart-tv-stage { position:absolute; inset:0; }
+.smart-tv-stage canvas { display:block; width:100% !important; height:100% !important; }
+.smart-tv-remote { position:absolute; z-index:5; top:50%; right:clamp(16px,4vw,58px); display:flex; width:184px; flex-direction:column; gap:9px; padding:13px; transform:translateY(-50%); border:1px solid rgba(226,237,226,.17); border-radius:20px; background:linear-gradient(155deg,rgba(18,28,23,.9),rgba(8,15,12,.83)); box-shadow:0 20px 70px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.07); color:#e7ece3; backdrop-filter:blur(20px); }
+.smart-tv-remote-head { display:flex; min-height:25px; align-items:center; gap:8px; padding:0 4px 5px; border-bottom:1px solid rgba(229,239,229,.1); }
+.remote-status-light { width:6px; height:6px; flex:none; border-radius:50%; background:#ef5c55; box-shadow:0 0 8px rgba(239,92,85,.55); transition:background .3s,box-shadow .3s; }
+.remote-status-light[data-powered="true"] { background:#80e7ac; box-shadow:0 0 9px rgba(128,231,172,.75); }
+.remote-current-mode { overflow:hidden; color:rgba(233,239,230,.58); font-size:8px; font-weight:800; letter-spacing:.13em; text-overflow:ellipsis; white-space:nowrap; }
+.tv-remote-button { display:inline-flex; min-width:38px; min-height:38px; align-items:center; justify-content:center; gap:8px; border:1px solid rgba(234,241,232,.12); border-radius:11px; background:rgba(237,244,235,.065); color:#e8eee6; cursor:pointer; transition:transform .18s ease,border-color .2s ease,background .2s ease,box-shadow .2s ease,color .2s ease; }
+.tv-remote-button:hover { transform:translateY(-2px); border-color:rgba(163,226,194,.48); background:rgba(146,205,174,.14); box-shadow:0 7px 20px rgba(0,0,0,.19),0 0 18px rgba(124,219,174,.08); }
+.tv-remote-button:active { transform:translateY(1px) scale(.97); background:rgba(146,205,174,.22); }
+.smart-tv-remote :is(button):focus-visible { outline:2px solid #9de5bd; outline-offset:3px; }
+.remote-power { width:100%; min-height:43px; border-color:rgba(234,241,232,.12); background:rgba(235,241,231,.07); color:#d5d9d3; }
+.remote-power.is-on { border-color:rgba(117,225,164,.29); color:#9ce3b9; }
+.remote-power:not(.is-on) { border-color:rgba(239,92,85,.28); color:#ff837b; }
+.remote-power span { font-size:11px; font-weight:700; }
+.remote-channel-control,.remote-volume-control { display:grid; grid-template-columns:38px minmax(0,1fr) 38px; align-items:center; gap:7px; }
+.remote-secondary { min-width:36px; min-height:36px; border-radius:10px; background:rgba(0,0,0,.15); color:rgba(231,237,228,.8); }
+.remote-readout { display:grid; justify-items:center; gap:2px; }
+.remote-readout small { color:rgba(230,238,226,.47); font-size:7px; font-weight:800; letter-spacing:.15em; }
+.remote-readout strong { color:#f0f3eb; font-family:var(--font-space-grotesk),sans-serif; font-size:18px; font-weight:600; line-height:1; }
+.remote-volume-readout { display:flex; min-width:0; align-items:center; justify-content:center; gap:5px; color:#dce7dc; }
+.remote-volume-readout span { font-size:9px; font-weight:700; }
+.remote-wide { width:100%; min-height:38px; justify-content:flex-start; padding:0 11px; color:rgba(232,239,229,.83); font-size:10px; font-weight:700; }
+.remote-muted { border-color:rgba(239,92,85,.26); color:#ff918a; }
+.remote-input { background:rgba(183,139,92,.1); }
+.remote-input small { margin-left:auto; color:#dfbd8e; font-size:7px; font-weight:900; letter-spacing:.11em; }
+.remote-volume-meter { height:3px; overflow:hidden; margin:1px 5px 0; border-radius:99px; background:rgba(233,240,230,.1); }
+.remote-volume-meter span { display:block; height:100%; border-radius:inherit; background:#99dfb5; transition:width .25s ease; }
+.tv-remote-button:disabled { cursor:not-allowed; opacity:.5; }
+@media (max-width: 620px) {
+  .smart-tv-page { min-height:520px; }
+  .smart-tv-remote { top:auto; right:13px; bottom:14px; width:152px; gap:6px; padding:9px; transform:none; border-radius:16px; }
+  .smart-tv-remote-head { min-height:20px; padding-bottom:3px; }
+  .tv-remote-button { min-height:34px; border-radius:9px; }
+  .remote-power { min-height:36px; }
+  .remote-channel-control,.remote-volume-control { grid-template-columns:34px minmax(0,1fr) 34px; gap:5px; }
+  .remote-secondary { min-width:32px; min-height:32px; }
+  .remote-readout strong { font-size:16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tv-remote-button,.remote-status-light,.remote-volume-meter span { transition:none; }
+}
