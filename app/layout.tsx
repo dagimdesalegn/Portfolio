@@ -42,7 +42,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${spaceGrotesk.variable} ${inter.variable} ${notoEthiopic.variable}`}>
+    <html lang="en" data-room-mode="night" className={`${spaceGrotesk.variable} ${inter.variable} ${notoEthiopic.variable}`}>
       <body className="bg-background font-body text-foreground antialiased">
         {children}
         <Analytics />

@@ -1,0 +1,408 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
+import {
+  ArrowUpRight,
+  Award,
+  BriefcaseBusiness,
+  Check,
+  Eye,
+  EyeOff,
+  FileText,
+  ImagePlus,
+  LogOut,
+  Mail,
+  Plus,
+  Save,
+  ShieldCheck,
+  Trash2,
+} from "lucide-react";
+import type { Certificate, Experience, SiteContent } from "@/lib/content";
+
+type AdminMessage = {
+  id: string;
+  name: string;
+  email: string;
+  message: string;
+  created_at: string;
+};
+
+type AdminTab = "experience" | "certificates" | "messages" | "about";
+type Notice = { kind: "success" | "error" | "info"; text: string } | null;
+
+const emptyContent: SiteContent = {
+  about: { eyebrow: "About me", title: "", body: "" },
+  experience: [],
+  certificates: [],
+};
+
+const tabs: { id: AdminTab; label: string; icon: typeof BriefcaseBusiness }[] = [
+  { id: "experience", label: "Experience", icon: BriefcaseBusiness },
+  { id: "certificates", label: "Certificates", icon: Award },
+  { id: "messages", label: "Messages", icon: Mail },
+  { id: "about", label: "About", icon: FileText },
+];
+
+export default function AdminDashboard() {
+  const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [content, setContent] = useState<SiteContent>(emptyContent);
+  const [messages, setMessages] = useState<AdminMessage[]>([]);
+  const [tab, setTab] = useState<AdminTab>("experience");
+  const [notice, setNotice] = useState<Notice>(null);
+  const [busy, setBusy] = useState<"login" | "save" | "logout" | null>(null);
+  const [uploadingId, setUploadingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const checkSession = async () => {
+      try {
+        const response = await fetch("/api/admin/content");
+        if (!active) return;
+        if (response.ok) {
+          setContent(await response.json() as SiteContent);
+          setLoggedIn(true);
+          await loadMessages(active);
+        } else {
+          setLoggedIn(false);
+        }
+      } catch {
+        if (active) {
+          setLoggedIn(false);
+          setNotice({ kind: "error", text: "Admin service is unavailable. Try again in a moment." });
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    void checkSession();
+    return () => { active = false; };
+  }, []);
+
+  async function loadMessages(isActive = true) {
+    try {
+      const response = await fetch("/api/admin/messages");
+      if (response.ok && isActive) setMessages(await response.json() as AdminMessage[]);
+    } catch {
+      if (isActive) setNotice({ kind: "error", text: "Messages could not be loaded." });
+    }
+  }
+
+  async function login(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy("login");
+    setNotice({ kind: "info", text: "Checking your credentials..." });
+    try {
+      const response = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+      if (!response.ok) {
+        const result = await response.json().catch(() => ({})) as { message?: string };
+        setNotice({ kind: "error", text: result.message ?? "Those credentials did not match." });
+        return;
+      }
+      const contentResponse = await fetch("/api/admin/content");
+      if (!contentResponse.ok) throw new Error("Signed in, but portfolio content could not be loaded.");
+      setContent(await contentResponse.json() as SiteContent);
+      setLoggedIn(true);
+      setPassword("");
+      setNotice({ kind: "success", text: "You are signed in." });
+      await loadMessages();
+    } catch (error) {
+      setNotice({ kind: "error", text: error instanceof Error ? error.message : "Sign in failed." });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function saveContent() {
+    setBusy("save");
+    setNotice({ kind: "info", text: "Publishing portfolio content..." });
+    try {
+      const response = await fetch("/api/admin/content", {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(content),
+      });
+      const result = await response.json().catch(() => ({})) as { message?: string };
+      if (!response.ok) throw new Error(result.message ?? "Changes could not be published.");
+      setNotice({ kind: "success", text: "Changes published. The public portfolio will update shortly." });
+    } catch (error) {
+      setNotice({ kind: "error", text: error instanceof Error ? error.message : "Save failed." });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function uploadCertificate(file: File, id: string) {
+    setUploadingId(id);
+    setNotice({ kind: "info", text: "Uploading certificate image..." });
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const response = await fetch("/api/admin/upload", { method: "POST", body: formData });
+      const result = await response.json().catch(() => ({})) as { url?: string; message?: string };
+      if (!response.ok || !result.url) throw new Error(result.message ?? "Image upload failed.");
+      setContent((current) => ({
+        ...current,
+        certificates: current.certificates.map((item) => item.id === id ? { ...item, imageUrl: result.url } : item),
+      }));
+      setNotice({ kind: "success", text: "Image uploaded. Publish changes to update the portfolio." });
+    } catch (error) {
+      setNotice({ kind: "error", text: error instanceof Error ? error.message : "Image upload failed." });
+    } finally {
+      setUploadingId(null);
+    }
+  }
+
+  function addExperience() {
+    const item: Experience = {
+      id: crypto.randomUUID(), role: "", company: "", period: "", description: "",
+      location: "", technologies: [], visible: true, order: content.experience.length + 1,
+    };
+    setContent((current) => ({ ...current, experience: [...current.experience, item] }));
+  }
+
+  function addCertificate() {
+    const item: Certificate = {
+      id: crypto.randomUUID(), title: "", issuer: "", description: "", date: "",
+      credentialId: "", credentialUrl: "", imageUrl: "", visible: true,
+      order: content.certificates.length + 1,
+    };
+    setContent((current) => ({ ...current, certificates: [...current.certificates, item] }));
+  }
+
+  function updateExperience(id: string, patch: Partial<Experience>) {
+    setContent((current) => ({ ...current, experience: current.experience.map((item) => item.id === id ? { ...item, ...patch } : item) }));
+  }
+
+  function updateCertificate(id: string, patch: Partial<Certificate>) {
+    setContent((current) => ({ ...current, certificates: current.certificates.map((item) => item.id === id ? { ...item, ...patch } : item) }));
+  }
+
+  async function deleteMessage(message: AdminMessage) {
+    if (!window.confirm(`Delete the message from ${message.name}?`)) return;
+    try {
+      const response = await fetch("/api/admin/messages", {
+        method: "DELETE",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id: message.id }),
+      });
+      if (!response.ok) throw new Error("Message could not be deleted.");
+      setMessages((current) => current.filter((item) => item.id !== message.id));
+      setNotice({ kind: "success", text: "Message deleted." });
+    } catch (error) {
+      setNotice({ kind: "error", text: error instanceof Error ? error.message : "Delete failed." });
+    }
+  }
+
+  async function logout() {
+    setBusy("logout");
+    try {
+      await fetch("/api/admin/logout", { method: "POST" });
+    } finally {
+      window.location.assign("/admin");
+    }
+  }
+
+  if (loading) {
+    return <main className="admin-shell admin-loading-screen"><span className="admin-orb" /><p>Opening your workspace...</p></main>;
+  }
+
+  if (!loggedIn) {
+    return (
+      <main className="admin-shell admin-login-shell">
+        <section className="admin-login-layout" aria-labelledby="admin-login-title">
+          <div className="admin-login-brand">
+            <a href="/" className="admin-brand-link"><span className="admin-logo"><ShieldCheck size={21} /></span><span>Dagim Desalegn<small>Portfolio studio</small></span></a>
+            <div className="admin-login-message">
+              <p className="admin-kicker">Private workspace</p>
+              <h1>Keep the story<br />up to date.</h1>
+              <p>Edit experience, certificates, and the words that introduce your work.</p>
+            </div>
+            <span className="admin-login-edition">CONTENT CONTROL / 01</span>
+          </div>
+          <form onSubmit={login} className="admin-login-form">
+            <a href="/" className="admin-back-link">← Back to portfolio</a>
+            <p className="admin-kicker">Administrator access</p>
+            <h2 id="admin-login-title">Welcome back</h2>
+            <p className="admin-login-hint">Sign in to manage your public portfolio.</p>
+            <label className="admin-field">
+              <span>Username</span>
+              <input autoComplete="username" autoCapitalize="none" required value={username} onChange={(event) => setUsername(event.target.value)} placeholder="Your username" className="admin-input" />
+            </label>
+            <label className="admin-field">
+              <span>Password</span>
+              <input autoComplete="current-password" required type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Your password" className="admin-input" />
+            </label>
+            {notice && <NoticeView notice={notice} />}
+            <button type="submit" disabled={busy === "login"} className="admin-primary admin-login-submit">
+              {busy === "login" ? "Signing in..." : "Sign in securely"}<ArrowUpRight size={16} />
+            </button>
+            <p className="admin-secure-note"><ShieldCheck size={14} /> Private content management</p>
+          </form>
+        </section>
+      </main>
+    );
+  }
+
+  const currentTab = tabs.find((item) => item.id === tab) ?? tabs[0];
+  const TabIcon = currentTab.icon;
+
+  return (
+    <main className="admin-shell admin-dashboard-shell">
+      <div className="admin-dashboard-layout">
+        <aside className="admin-sidebar">
+          <a href="/" className="admin-brand-link"><span className="admin-logo"><ShieldCheck size={21} /></span><span>Dagim Desalegn<small>Portfolio studio</small></span></a>
+          <p className="admin-nav-label">Workspace</p>
+          <nav className="admin-nav" aria-label="Admin sections">
+            {tabs.map(({ id, label, icon: Icon }) => (
+              <button key={id} type="button" onClick={() => setTab(id)} className={`admin-nav-item ${tab === id ? "admin-nav-item-active" : ""}`} aria-current={tab === id ? "page" : undefined}>
+                <Icon size={17} /><span>{label}</span>{id === "messages" && messages.length > 0 && <b>{messages.length}</b>}
+              </button>
+            ))}
+          </nav>
+          <div className="admin-sidebar-foot"><span className="admin-online-dot" /> Content sync ready</div>
+        </aside>
+
+        <div className="admin-main-column">
+          <header className="admin-topbar">
+            <div><p className="admin-kicker">Portfolio control</p><p className="admin-breadcrumb">Workspace <span>/</span> {currentTab.label}</p></div>
+            <div className="admin-top-actions">
+              <a href="/" target="_blank" rel="noreferrer" className="admin-secondary">View portfolio <ArrowUpRight size={14} /></a>
+              <button type="button" onClick={logout} disabled={busy === "logout"} className="admin-logout"><LogOut size={15} /><span>{busy === "logout" ? "Signing out" : "Sign out"}</span></button>
+            </div>
+          </header>
+
+          <section className="admin-workspace" aria-labelledby="admin-section-title">
+            <div className="admin-page-heading">
+              <span className="admin-heading-icon"><TabIcon size={19} /></span>
+              <div><h1 id="admin-section-title">{currentTab.label}</h1><p>{tabDescription(tab)}</p></div>
+            </div>
+
+            <div className="admin-stat-strip" aria-label="Portfolio content totals">
+              <div><span>Experience</span><strong>{content.experience.length}</strong></div>
+              <div><span>Certificates</span><strong>{content.certificates.length}</strong></div>
+              <div><span>Inbox</span><strong>{messages.length}</strong></div>
+              <p>Changes publish to the live portfolio after saving.</p>
+            </div>
+
+            {tab === "experience" && <section className="admin-panel" aria-label="Manage experience">
+              {content.experience.length === 0 && <EmptyState icon={<BriefcaseBusiness size={19} />} title="No experience added" detail="Add a role to begin building your work history." />}
+              {content.experience.map((item, index) => <article key={item.id} className="admin-content-card admin-record-card">
+                <div className="admin-record-head">
+                  <span className="admin-record-index">{String(index + 1).padStart(2, "0")}</span>
+                  <div className="admin-record-title"><h2>{item.role || "New experience"}</h2><p>{item.company || "Add an organization"}</p></div>
+                  <div className="admin-record-actions">
+                    <button type="button" className="admin-square" onClick={() => updateExperience(item.id, { visible: item.visible === false })} aria-label={item.visible === false ? "Show experience" : "Hide experience"} title={item.visible === false ? "Show on portfolio" : "Hide from portfolio"}>{item.visible === false ? <EyeOff size={16} /> : <Eye size={16} />}</button>
+                    <button type="button" className="admin-delete" onClick={() => setContent((current) => ({ ...current, experience: current.experience.filter((entry) => entry.id !== item.id) }))} aria-label={`Delete ${item.role || "experience"}`} title="Delete experience"><Trash2 size={16} /></button>
+                  </div>
+                </div>
+                {item.visible === false && <p className="admin-hidden-note">Hidden from the public portfolio</p>}
+                <div className="admin-form-grid">
+                  <Field label="Role" value={item.role} onChange={(value) => updateExperience(item.id, { role: value })} placeholder="e.g. Software Engineer" />
+                  <Field label="Company" value={item.company} onChange={(value) => updateExperience(item.id, { company: value })} placeholder="Organization" />
+                  <Field label="Period" value={item.period} onChange={(value) => updateExperience(item.id, { period: value })} placeholder="e.g. 2024 - Present" />
+                  <Field label="Location" value={item.location ?? ""} onChange={(value) => updateExperience(item.id, { location: value })} placeholder="City or remote" />
+                  <TextAreaField label="Description" value={item.description} onChange={(value) => updateExperience(item.id, { description: value })} placeholder="What you worked on and the impact it had" rows={4} wide />
+                  <Field label="Technologies" value={(item.technologies ?? []).join(", ")} onChange={(value) => updateExperience(item.id, { technologies: value.split(",").map((entry) => entry.trim()).filter(Boolean) })} placeholder="React, TypeScript, ..." wide />
+                  <Field label="Display order" type="number" value={String(item.order ?? index + 1)} onChange={(value) => updateExperience(item.id, { order: Number(value) || 0 })} />
+                </div>
+              </article>)}
+              <button type="button" className="admin-add-card" onClick={addExperience}><Plus size={16} /> Add experience</button>
+            </section>}
+
+            {tab === "certificates" && <section className="admin-panel" aria-label="Manage certificates">
+              <div className="admin-panel-intro"><ImagePlus size={18} /><p>Use a credential link, upload an image, or add both. Uploaded images must be JPG, PNG, or WebP under 5 MB.</p></div>
+              {content.certificates.length === 0 && <EmptyState icon={<Award size={19} />} title="No certificates added" detail="Add your first certification or achievement." />}
+              {content.certificates.map((item, index) => <article key={item.id} className="admin-content-card admin-record-card">
+                <div className="admin-record-head">
+                  <span className="admin-record-index">{String(index + 1).padStart(2, "0")}</span>
+                  <div className="admin-record-title"><h2>{item.title || "New certificate"}</h2><p>{item.issuer || "Add an issuer"}</p></div>
+                  <div className="admin-record-actions">
+                    <button type="button" className="admin-square" onClick={() => updateCertificate(item.id, { visible: item.visible === false })} aria-label={item.visible === false ? "Show certificate" : "Hide certificate"} title={item.visible === false ? "Show on portfolio" : "Hide from portfolio"}>{item.visible === false ? <EyeOff size={16} /> : <Eye size={16} />}</button>
+                    <button type="button" className="admin-delete" onClick={() => setContent((current) => ({ ...current, certificates: current.certificates.filter((entry) => entry.id !== item.id) }))} aria-label={`Delete ${item.title || "certificate"}`} title="Delete certificate"><Trash2 size={16} /></button>
+                  </div>
+                </div>
+                {item.visible === false && <p className="admin-hidden-note">Hidden from the public portfolio</p>}
+                <div className="admin-form-grid">
+                  <Field label="Certificate title" value={item.title} onChange={(value) => updateCertificate(item.id, { title: value })} placeholder="Award or course name" />
+                  <Field label="Issuer" value={item.issuer} onChange={(value) => updateCertificate(item.id, { issuer: value })} placeholder="Organization or institution" />
+                  <Field label="Issue date" value={item.date ?? ""} onChange={(value) => updateCertificate(item.id, { date: value })} placeholder="Month and year" />
+                  <Field label="Credential ID" value={item.credentialId ?? ""} onChange={(value) => updateCertificate(item.id, { credentialId: value })} placeholder="Optional" />
+                  <TextAreaField label="Description" value={item.description ?? ""} onChange={(value) => updateCertificate(item.id, { description: value })} placeholder="What this credential recognizes" rows={3} wide />
+                  <Field label="Credential URL" value={item.credentialUrl ?? ""} onChange={(value) => updateCertificate(item.id, { credentialUrl: value })} placeholder="https://..." wide />
+                  <Field label="Image URL" value={item.imageUrl ?? ""} onChange={(value) => updateCertificate(item.id, { imageUrl: value })} placeholder="Optional image address" wide />
+                  <label className="admin-upload-field">
+                    <span><ImagePlus size={17} /> Certificate image</span>
+                    <small>{uploadingId === item.id ? "Uploading..." : item.imageUrl ? "Replace image" : "Choose an image"}</small>
+                    <input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploadingId === item.id} onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadCertificate(file, item.id); event.currentTarget.value = ""; }} />
+                  </label>
+                  {item.imageUrl && <div className="admin-image-preview"><img src={item.imageUrl} alt={`Preview for ${item.title || "certificate"}`} /><span>Image preview</span></div>}
+                  <Field label="Display order" type="number" value={String(item.order ?? index + 1)} onChange={(value) => updateCertificate(item.id, { order: Number(value) || 0 })} />
+                </div>
+              </article>)}
+              <button type="button" className="admin-add-card" onClick={addCertificate}><Plus size={16} /> Add certificate</button>
+            </section>}
+
+            {tab === "about" && <section className="admin-content-card admin-about-panel" aria-label="Edit about section">
+              <div className="admin-form-grid">
+                <Field label="Eyebrow" value={content.about.eyebrow} onChange={(value) => setContent((current) => ({ ...current, about: { ...current.about, eyebrow: value } }))} placeholder="About me" />
+                <Field label="Headline" value={content.about.title} onChange={(value) => setContent((current) => ({ ...current, about: { ...current.about, title: value } }))} placeholder="Your professional title" />
+                <TextAreaField label="About text" value={content.about.body} onChange={(value) => setContent((current) => ({ ...current, about: { ...current.about, body: value } }))} placeholder="Introduce yourself, your work, and what matters to you" rows={10} wide />
+              </div>
+              <div className="admin-about-preview"><span>LIVE PREVIEW</span><h2>{content.about.title || "Your headline"}</h2><p>{content.about.body || "Your introduction will appear here as you write."}</p></div>
+            </section>}
+
+            {tab === "messages" && <section className="admin-panel" aria-label="Contact messages">
+              {messages.length === 0 && <EmptyState icon={<Mail size={19} />} title="Your inbox is clear" detail="New contact form messages will appear here." />}
+              {messages.map((message) => <article key={message.id} className="admin-content-card admin-message-card">
+                <div className="admin-message-head"><div><h2>{message.name}</h2><a href={`mailto:${message.email}`}>{message.email}</a></div><time dateTime={message.created_at}>{formatDate(message.created_at)}</time></div>
+                <p>{message.message}</p>
+                <div className="admin-message-actions"><a className="admin-secondary" href={`mailto:${message.email}`}>Reply by email <ArrowUpRight size={14} /></a><button type="button" className="admin-delete" onClick={() => void deleteMessage(message)} aria-label={`Delete message from ${message.name}`}><Trash2 size={16} /> Delete</button></div>
+              </article>)}
+            </section>}
+
+            <div className="admin-savebar">
+              <div>{notice && <NoticeView notice={notice} />}</div>
+              <button type="button" onClick={saveContent} disabled={busy === "save"} className="admin-primary"><Save size={16} />{busy === "save" ? "Publishing..." : "Publish changes"}</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+function Field({ label, value, onChange, placeholder, type = "text", wide = false }: { label: string; value: string; onChange: (value: string) => void; placeholder?: string; type?: string; wide?: boolean }) {
+  return <label className={`admin-field ${wide ? "admin-field-wide" : ""}`}><span>{label}</span><input type={type} value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} className="admin-input" /></label>;
+}
+
+function TextAreaField({ label, value, onChange, placeholder, rows, wide = false }: { label: string; value: string; onChange: (value: string) => void; placeholder?: string; rows: number; wide?: boolean }) {
+  return <label className={`admin-field ${wide ? "admin-field-wide" : ""}`}><span>{label}</span><textarea rows={rows} value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} className="admin-input admin-textarea" /></label>;
+}
+
+function NoticeView({ notice }: { notice: Exclude<Notice, null> }) {
+  return <p className={`admin-notice admin-notice-${notice.kind}`} role={notice.kind === "error" ? "alert" : "status"} aria-live="polite">{notice.kind === "success" ? <Check size={15} /> : null}{notice.text}</p>;
+}
+
+function EmptyState({ icon, title, detail }: { icon: ReactNode; title: string; detail: string }) {
+  return <div className="admin-empty-state"><span>{icon}</span><h2>{title}</h2><p>{detail}</p></div>;
+}
+
+function tabDescription(tab: AdminTab) {
+  if (tab === "experience") return "Shape the roles and projects that tell your professional story.";
+  if (tab === "certificates") return "Keep credentials, images, and verification links together.";
+  if (tab === "messages") return "Read and manage notes sent through your contact form.";
+  return "Refine the introduction visitors see on your portfolio.";
+}
+
+function formatDate(value: string) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
+}

@@ -3,7 +3,7 @@ import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import Certificates from "@/components/Certificates";
 import Experience from "@/components/Experience";
-import Hero from "@/components/Hero";
+import RoomHero from "@/components/RoomHero";
 import Navbar from "@/components/Navbar";
 import Projects from "@/components/Projects";
 import TibebDivider from "@/components/TibebDivider";
@@ -40,7 +40,7 @@ export default async function HomePage() {
   return (
     <main>
       <Navbar />
-      <Hero />
+      <RoomHero about={content.about} experience={content.experience} certificates={content.certificates} projects={projects} />
       <TibebDivider />
       <About content={content.about} />
       <TibebDivider />
