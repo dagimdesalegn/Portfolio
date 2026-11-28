@@ -6,7 +6,7 @@ import { AdaptiveDpr, ContactShadows, Environment, OrbitControls, RoundedBox, us
 import * as THREE from "three";
 import type { Certificate, Experience, PortfolioSettings } from "@/lib/content";
 import type { GithubProject } from "@/lib/github";
-import { ArrowDown, ArrowDownToLine, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
 
 type TvChannel = "about" | "skills" | "projects" | "experience" | "certificates" | "contact";
 type ModelAvailability = { room: boolean };
@@ -815,7 +815,6 @@ export default function InteractiveTvRuntime({ about, experience, certificates, 
       </Canvas>
       <div className="tv-hero-actions" aria-label="Portfolio actions">
         <a href="#contact" className="tv-hero-action tv-hero-action-primary">Hire me <ArrowUpRight size={15} /></a>
-        <a href={portfolio?.cvUrl || "/assets/certificates/cv.pdf"} download className="tv-hero-action tv-hero-action-secondary"><ArrowDownToLine size={15} /> Download CV</a>
       </div>
       <a className="tv-scroll-cue" href="#about" aria-label="Scroll to About section">
         <span>Explore portfolio</span>

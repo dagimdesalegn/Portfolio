@@ -1,9 +1,9 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { CheckCircle2, Send } from "lucide-react";
+import { ArrowDownToLine, CheckCircle2, Send } from "lucide-react";
 
-export default function Contact() {
+export default function Contact({ cvUrl = "/assets/certificates/cv.pdf" }: { cvUrl?: string }) {
   const [status, setStatus] = useState("");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -38,6 +38,9 @@ export default function Contact() {
             <p className="text-xs font-bold uppercase tracking-[0.24em] text-terracotta">Contact</p>
             <h2 className="mt-2 font-heading text-3xl font-bold tracking-tight text-adwa-green sm:text-4xl">Send a message</h2>
             <p className="mt-3 text-sm leading-7 text-adwa-green/75">Have a project, opportunity, or idea? Share the details and I&apos;ll get back to you.</p>
+            <a href={cvUrl} download className="portfolio-action portfolio-action-secondary mt-5 inline-flex items-center gap-2">
+              <ArrowDownToLine size={15} /> Download CV
+            </a>
           </div>
 
           <form onSubmit={handleSubmit} className="mt-8 space-y-5">
