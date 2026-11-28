@@ -688,11 +688,15 @@ html[data-room-mode="day"] .portfolio-story .site-section { background:linear-gr
 @media (max-width:620px) {
   .smart-tv-page { min-height:100svh; }
   .smart-tv-stage { height:100svh; min-height:620px; }
-  .tv-scroll-cue { bottom:18px; left:50%; }
+  .tv-scroll-cue { right:0; bottom:max(18px, env(safe-area-inset-bottom)); left:0; width:max-content; max-width:calc(100% - 32px); margin-inline:auto; transform:none; }
+  .tv-scroll-cue:hover { transform:translateY(-3px); }
   .portfolio-story .site-section h2 { text-align:center; }
   .portfolio-story .site-section p { overflow-wrap:anywhere; }
 }
-.footer-menu-toggle { display:none; }
+.footer-menu-toggle,
+.footer-menu-toggle:focus,
+.footer-menu-toggle:hover,
+.footer-navigation.is-open { display:none !important; }
 @media (prefers-reduced-motion:reduce) {
   .portfolio-story .site-section,.portfolio-story.motion-ready .site-section:not(.is-visible) { opacity:1; transform:none; transition:none; }
   .portfolio-story .project-card,.portfolio-story .about-card,.portfolio-story .experience-card,.portfolio-story .certificate-card,.tv-scroll-cue,.tv-scroll-cue svg { transition:none; }
