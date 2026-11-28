@@ -60,7 +60,7 @@ export default function Certificates({ items }: { items: Certificate[] }) {
                 </div>
                 {item.description && <p className="mt-3 text-sm leading-6 text-foreground/55">{item.description}</p>}
                 {item.credentialId && <p className="mt-3 break-all text-[11px] text-foreground/40">Credential ID: {item.credentialId}</p>}
-                {item.credentialUrl && <a href={item.credentialUrl} target="_blank" rel="noreferrer" className="mt-4 inline-flex rounded-full bg-adwa-green px-4 py-2 text-xs font-bold text-white transition hover:bg-terracotta">View credential</a>}
+                {item.credentialUrl && <a href={item.credentialUrl} target="_blank" rel="noreferrer" className="portfolio-action mt-4 inline-flex">View credential</a>}
               </div>
             </article>
           ))}

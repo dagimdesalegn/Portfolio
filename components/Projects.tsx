@@ -34,7 +34,7 @@ export default function Projects({ projects }: { projects: GithubProject[] }) {
           </p>
         </div>
         <a href="https://github.com/dagimdesalegn?tab=repositories" target="_blank" rel="noreferrer"
-          className="inline-flex w-fit items-center gap-2 rounded-full border border-adwa-green/20 bg-white/60 px-4 py-2.5 text-xs font-bold text-adwa-green transition hover:border-terracotta/50 hover:text-terracotta">
+          className="portfolio-action portfolio-action-secondary inline-flex w-fit items-center gap-2">
           View GitHub <Github size={14} />
         </a>
       </div>
@@ -79,8 +79,8 @@ export default function Projects({ projects }: { projects: GithubProject[] }) {
                   </div>
                 )}
                 <div className="flex flex-wrap gap-2">
-                  {project.production_url && <a href={project.production_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-adwa-green px-4 py-2.5 text-xs font-bold text-white transition hover:bg-terracotta"><ExternalLink size={13} /> Live Demo</a>}
-                  <a href={project.html_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-adwa-green/20 bg-white/60 px-4 py-2.5 text-xs font-bold text-adwa-green transition hover:border-adwa-green hover:bg-adwa-green hover:text-white"><Github size={13} /> Source Code</a>
+                  {project.production_url && <a href={project.production_url} target="_blank" rel="noreferrer" className="portfolio-action inline-flex items-center gap-2"><ExternalLink size={13} /> Live Demo</a>}
+                  <a href={project.html_url} target="_blank" rel="noreferrer" className="portfolio-action portfolio-action-secondary inline-flex items-center gap-2"><Github size={13} /> Source Code</a>
                 </div>
               </div>
             </article>

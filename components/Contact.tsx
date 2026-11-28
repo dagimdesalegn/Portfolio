@@ -47,7 +47,7 @@ export default function Contact() {
             </div>
             <label className="block text-xs font-bold uppercase tracking-[0.15em] text-adwa-green">Message<textarea required name="message" rows={6} placeholder="Tell me about your project or opportunity" className="mt-2 w-full resize-y rounded-xl border border-habesha-gold/35 bg-white px-4 py-3.5 text-sm font-normal tracking-normal text-foreground placeholder:text-foreground/45 outline-none transition focus:border-adwa-green focus:ring-2 focus:ring-habesha-gold/20" /></label>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <button type="submit" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-adwa-green px-5 py-3 text-sm font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-terracotta sm:w-auto"><Send size={15} /> Send Message</button>
+              <button type="submit" className="portfolio-action inline-flex min-h-12 w-full items-center justify-center gap-2 sm:w-auto"><Send size={15} /> Send Message</button>
               {status && <p className="inline-flex items-center gap-2 text-sm text-adwa-green"><CheckCircle2 size={15} /> {status}</p>}
             </div>
           </form>
