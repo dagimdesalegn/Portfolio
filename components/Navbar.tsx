@@ -54,7 +54,7 @@ export default function Navbar() {
   return (
     <header className={`site-navbar fixed inset-x-0 top-0 z-50 border-b backdrop-blur-xl transition-colors ${scrolled ? "is-scrolled" : ""}`}>
       <div className="absolute left-0 top-0 h-[2px] origin-left bg-habesha-gold" style={{ width: `${scrollProgress * 100}%` }} />
-      <nav className="mx-auto flex h-[74px] max-w-7xl items-center justify-between gap-5 px-5 sm:px-7">
+      <nav className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-5 px-4 sm:px-6">
         <a href="#top" onClick={closeMenu} className="group flex shrink-0 items-center gap-3" aria-label="Dagim Desalegn home">
           <span className="relative grid h-10 w-10 place-items-center overflow-hidden rounded-xl border border-habesha-gold/55 bg-adwa-green shadow-tibeb">
             <Image src="/profile.jpg" alt="Dagim Desalegn" fill className="object-cover" sizes="40px" />

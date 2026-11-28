@@ -793,6 +793,11 @@ export default function InteractiveTvRuntime({ about, experience, certificates, 
       <Canvas shadows frameloop="demand" camera={{ position: [0, 1.4, 4.2], fov: 45 }} dpr={[1, 1.4]} gl={{ antialias: true, powerPreference: "high-performance" }}>
         <SceneContent screen={screen} models={models} lampEnabled={lampEnabled} />
       </Canvas>
+      <div className="tv-hero-copy">
+        <p className="tv-hero-kicker">Portfolio / Ethiopia</p>
+        <h1>Dagim<br />Desalegn<span>.</span></h1>
+        <p className="tv-hero-role">{about.title}</p>
+      </div>
       <a className="tv-scroll-cue" href="#about" aria-label="Scroll to About section">
         <span>Explore portfolio</span>
         <span className="tv-scroll-cue-icon" aria-hidden="true"><ArrowDown size={16} /></span>
