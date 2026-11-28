@@ -1,8 +1,8 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, type ElementRef, type MutableRefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { ContactShadows, Environment, OrbitControls, RoundedBox, useGLTF } from "@react-three/drei";
+import { AdaptiveDpr, ContactShadows, Environment, OrbitControls, RoundedBox, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import type { Certificate, Experience, PortfolioSettings } from "@/lib/content";
 import type { GithubProject } from "@/lib/github";
@@ -19,6 +19,18 @@ export type TvPortfolioData = {
   projects: GithubProject[];
   portfolio?: Partial<PortfolioSettings>;
 };
+
+type CameraStop = { id: string; at: number; position: THREE.Vector3; target: THREE.Vector3 };
+type OrbitControlsInstance = ElementRef<typeof OrbitControls>;
+
+const cameraChapters = [
+  { id: "top", position: [0, 1.4, 4.2], target: [0, 1.25, 0] },
+  { id: "about", position: [-0.35, 1.55, 4.55], target: [-0.2, 1.3, -0.08] },
+  { id: "projects", position: [0.55, 1.35, 4.65], target: [0.35, 1.2, -0.12] },
+  { id: "experience", position: [0.85, 1.75, 4.55], target: [0.55, 1.48, -0.12] },
+  { id: "certificates", position: [-0.65, 1.65, 4.8], target: [-0.3, 1.35, -0.18] },
+  { id: "contact", position: [0, 1.5, 5.05], target: [0, 1.15, -0.3] },
+] as const;
 
 type ScreenProps = {
   data: TvPortfolioData;
@@ -668,20 +680,143 @@ function ResponsiveCamera() {
   return null;
 }
 
-function SceneContent({ screen, models, lampEnabled }: { screen: ScreenProps; models: ModelAvailability; lampEnabled: boolean }) {
+function ScrollChoreography({
+  stageRef,
+  remoteRef,
+  sceneRef,
+  controlsRef,
+}: {
+  stageRef: MutableRefObject<HTMLDivElement | null>;
+  remoteRef: MutableRefObject<HTMLElement | null>;
+  sceneRef: MutableRefObject<THREE.Group | null>;
+  controlsRef: MutableRefObject<OrbitControlsInstance | null>;
+}) {
+  const { camera, gl, invalidate } = useThree();
+  const scrollY = useRef(0);
+  const stops = useRef<CameraStop[]>([]);
+  const visible = useRef(false);
+  const reducedMotion = useRef(false);
+  const desiredPosition = useRef(new THREE.Vector3());
+  const desiredTarget = useRef(new THREE.Vector3());
+
+  useEffect(() => {
+    const refreshStops = () => {
+      stops.current = cameraChapters.flatMap((chapter) => {
+        const element = document.getElementById(chapter.id);
+        if (!element) return [];
+        return [{
+          id: chapter.id,
+          at: Math.max(0, window.scrollY + element.getBoundingClientRect().top),
+          position: new THREE.Vector3(...chapter.position),
+          target: new THREE.Vector3(...chapter.target),
+        }];
+      });
+    };
+    const updateScroll = () => {
+      scrollY.current = window.scrollY;
+      invalidate();
+    };
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    reducedMotion.current = motionPreference.matches;
+    const updateMotionPreference = (event: MediaQueryListEvent) => {
+      reducedMotion.current = event.matches;
+      invalidate();
+    };
+    const stage = stageRef.current;
+    const story = stage?.parentElement ?? null;
+    const observer = typeof IntersectionObserver === "undefined"
+      ? null
+      : new IntersectionObserver(([entry]) => {
+          visible.current = entry.isIntersecting;
+          if (visible.current) invalidate();
+        });
+    if (observer && stage) observer.observe(stage);
+    else visible.current = true;
+
+    refreshStops();
+    updateScroll();
+    window.addEventListener("scroll", updateScroll, { passive: true });
+    window.addEventListener("resize", refreshStops, { passive: true });
+    motionPreference.addEventListener("change", updateMotionPreference);
+    const resizeObserver = story && typeof ResizeObserver !== "undefined"
+      ? new ResizeObserver(refreshStops)
+      : null;
+    if (resizeObserver && story) resizeObserver.observe(story);
+
+    return () => {
+      window.removeEventListener("scroll", updateScroll);
+      window.removeEventListener("resize", refreshStops);
+      motionPreference.removeEventListener("change", updateMotionPreference);
+      observer?.disconnect();
+      resizeObserver?.disconnect();
+    };
+  }, [invalidate, stageRef]);
+
+  useFrame((state, delta) => {
+    if (!visible.current) return;
+    const currentStops = stops.current;
+    if (!currentStops.length) return;
+    const currentScroll = reducedMotion.current ? currentStops[0].at : scrollY.current;
+    let nextIndex = currentStops.findIndex((stop, index) => index < currentStops.length - 1 && currentScroll < currentStops[index + 1].at);
+    if (nextIndex < 0) nextIndex = currentStops.length - 1;
+    const from = currentStops[nextIndex];
+    const to = currentStops[Math.min(nextIndex + 1, currentStops.length - 1)];
+    const distance = Math.max(1, to.at - from.at);
+    const progress = THREE.MathUtils.clamp((currentScroll - from.at) / distance, 0, 1);
+    desiredPosition.current.copy(from.position).lerp(to.position, progress);
+    desiredTarget.current.copy(from.target).lerp(to.target, progress);
+    const damping = 1 - Math.exp(-5.2 * Math.min(delta, 0.05));
+    camera.position.lerp(desiredPosition.current, damping);
+    controlsRef.current?.target.lerp(desiredTarget.current, damping);
+    controlsRef.current?.update();
+
+    const totalDistance = Math.max(1, currentStops[currentStops.length - 1].at - currentStops[0].at);
+    const journey = THREE.MathUtils.clamp((currentScroll - currentStops[0].at) / totalDistance, 0, 1);
+    if (sceneRef.current) {
+      sceneRef.current.rotation.y += (Math.sin(journey * Math.PI) * 0.045 - sceneRef.current.rotation.y) * damping;
+      sceneRef.current.rotation.x += (Math.sin(journey * Math.PI * 2) * 0.015 - sceneRef.current.rotation.x) * damping;
+    }
+    const heroEnd = Math.max(1, currentStops.find((stop) => stop.id === "about")?.at ?? window.innerHeight);
+    if (remoteRef.current) {
+      remoteRef.current.style.opacity = String(THREE.MathUtils.clamp(1 - scrollY.current / heroEnd, 0, 1));
+      remoteRef.current.style.pointerEvents = scrollY.current >= heroEnd ? "none" : "auto";
+    }
+    state.invalidate();
+  });
+
+  return null;
+}
+
+function SceneContent({
+  screen,
+  models,
+  lampEnabled,
+  stageRef,
+  remoteRef,
+}: {
+  screen: ScreenProps;
+  models: ModelAvailability;
+  lampEnabled: boolean;
+  stageRef: MutableRefObject<HTMLDivElement | null>;
+  remoteRef: MutableRefObject<HTMLElement | null>;
+}) {
   const { size } = useThree();
   const portraitViewport = size.width < 620 || size.width < size.height;
+  const sceneRef = useRef<THREE.Group>(null);
+  const controlsRef = useRef<OrbitControlsInstance>(null);
   return (
     <>
       <ResponsiveCamera />
+      <ScrollChoreography stageRef={stageRef} remoteRef={remoteRef} sceneRef={sceneRef} controlsRef={controlsRef} />
       <RoomLighting lampEnabled={lampEnabled} />
-      <group position={portraitViewport ? [-0.7, 0, 0] : [0, 0, 0]}>
+      <group ref={sceneRef} position={portraitViewport ? [-0.7, 0, 0] : [0, 0, 0]}>
         <RoomArchitecture hasModel={models.room} />
         <MediaConsole />
         <Television screen={screen} />
       </group>
       <ContactShadows position={[0, 0.014, 0]} opacity={0.44} scale={7} blur={2.5} far={3.2} color="#100d0b" />
-      <OrbitControls target={portraitViewport ? [0.3, 1.25, 0] : [0, 1.25, 0]} enableDamping dampingFactor={0.075} enablePan={false} minPolarAngle={0.35} maxPolarAngle={Math.PI / 2 - 0.05} minAzimuthAngle={-Infinity} maxAzimuthAngle={Infinity} minDistance={3.1} maxDistance={4.2} />
+      <OrbitControls ref={controlsRef} target={portraitViewport ? [0.3, 1.25, 0] : [0, 1.25, 0]} enableDamping dampingFactor={0.075} enablePan={false} enableZoom={false} minPolarAngle={0.35} maxPolarAngle={Math.PI / 2 - 0.05} minAzimuthAngle={-Infinity} maxAzimuthAngle={Infinity} minDistance={3.1} maxDistance={4.2} />
+      <AdaptiveDpr pixelated />
     </>
   );
 }
@@ -742,9 +877,9 @@ function FullScreenReader({ data, channel, onClose }: { data: TvPortfolioData; c
   );
 }
 
-function TvRemotePanel({ channel, powered, volume, muted, lampEnabled, onAction }: { channel: TvChannel; powered: boolean; volume: number; muted: boolean; lampEnabled: boolean; onAction: (action: string, channel?: TvChannel) => void }) {
+function TvRemotePanel({ channel, powered, volume, muted, lampEnabled, onAction, remoteRef }: { channel: TvChannel; powered: boolean; volume: number; muted: boolean; lampEnabled: boolean; onAction: (action: string, channel?: TvChannel) => void; remoteRef: MutableRefObject<HTMLElement | null> }) {
   return (
-    <aside className="tv-control-remote" aria-label="Television remote control">
+    <aside ref={remoteRef} className="tv-control-remote" aria-label="Television remote control">
       <div className="tv-control-heading"><span className={`tv-control-power-light ${powered ? "is-on" : ""}`} /><span>REMOTE / 6 CHANNELS</span></div>
       <button type="button" className={`tv-control-power ${powered ? "is-on" : ""}`} onClick={() => onAction("power")} aria-pressed={powered}><Power size={18} /><span>{powered ? "Power off" : "Power on"}</span></button>
       <div className="tv-control-channel-grid" role="group" aria-label="Portfolio channels">
@@ -763,7 +898,7 @@ function TvRemotePanel({ channel, powered, volume, muted, lampEnabled, onAction 
   );
 }
 
-export default function InteractiveTvRuntime({ about, experience, certificates, projects }: TvPortfolioData) {
+export default function InteractiveTvRuntime({ about, experience, certificates, projects, portfolio }: TvPortfolioData) {
   const models = useModelAvailability();
   const [channel, setChannel] = useState<TvChannel>("about");
   const [page, setPage] = useState(0);
@@ -775,12 +910,55 @@ export default function InteractiveTvRuntime({ about, experience, certificates, 
   const [screenExpanded, setScreenExpanded] = useState(false);
   const volumeTimer = useRef<number | null>(null);
   const audioContext = useRef<AudioContext | null>(null);
-  const data = useMemo(() => ({ about, experience, certificates, projects }), [about, experience, certificates, projects]);
+  const data = useMemo(() => ({ about, experience, certificates, projects, portfolio }), [about, experience, certificates, projects, portfolio]);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const remoteRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     return () => {
       if (volumeTimer.current) window.clearTimeout(volumeTimer.current);
       void audioContext.current?.close();
+    };
+  }, []);
+
+  useEffect(() => {
+    const story = stageRef.current?.parentElement;
+    if (!story) return;
+    story.classList.add("motion-ready");
+    const sections = Array.from(story.querySelectorAll<HTMLElement>(".site-section"));
+    const cards = Array.from(story.querySelectorAll<HTMLElement>(".project-card, .about-card, .experience-card, .certificate-card"));
+    const observer = typeof IntersectionObserver === "undefined"
+      ? null
+      : new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) entry.target.classList.add("is-visible");
+          });
+        }, { threshold: 0.08, rootMargin: "0px 0px -8% 0px" });
+    sections.forEach((section) => observer?.observe(section));
+    if (!observer) sections.forEach((section) => section.classList.add("is-visible"));
+    const tiltHandlers = cards.map((card) => {
+      const onMove = (event: PointerEvent) => {
+        const bounds = card.getBoundingClientRect();
+        const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+        const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+        card.style.setProperty("--tilt-x", `${-y * 2.2}deg`);
+        card.style.setProperty("--tilt-y", `${x * 2.2}deg`);
+      };
+      const reset = () => {
+        card.style.removeProperty("--tilt-x");
+        card.style.removeProperty("--tilt-y");
+      };
+      card.addEventListener("pointermove", onMove, { passive: true });
+      card.addEventListener("pointerleave", reset, { passive: true });
+      return () => {
+        card.removeEventListener("pointermove", onMove);
+        card.removeEventListener("pointerleave", reset);
+      };
+    });
+    return () => {
+      observer?.disconnect();
+      tiltHandlers.forEach((removeHandlers) => removeHandlers());
+      story.classList.remove("motion-ready");
     };
   }, []);
 
@@ -818,17 +996,16 @@ export default function InteractiveTvRuntime({ about, experience, certificates, 
   const screen: ScreenProps = { data, channel, page, powered, volume, muted, volumeVisible };
 
   return (
-    <main className="smart-tv-page" aria-label="Interactive television and portfolio">
-      <div className="smart-tv-stage">
-        <Canvas shadows camera={{ position: [0, 1.4, 4.2], fov: 45 }} dpr={[1, 1.65]} gl={{ antialias: true, powerPreference: "high-performance" }}>
-          <SceneContent screen={screen} models={models} lampEnabled={lampEnabled} />
+    <div ref={stageRef} className={`smart-tv-stage ${screenExpanded ? "tv-reader-open" : ""}`}>
+        <Canvas shadows frameloop="demand" camera={{ position: [0, 1.4, 4.2], fov: 45 }} dpr={[1, 1.4]} gl={{ antialias: true, powerPreference: "high-performance" }}>
+          <SceneContent screen={screen} models={models} lampEnabled={lampEnabled} stageRef={stageRef} remoteRef={remoteRef} />
         </Canvas>
-      </div>
-      <TvRemotePanel channel={channel} powered={powered} volume={volume} muted={muted} lampEnabled={lampEnabled} onAction={onRemoteAction} />
-      {screenExpanded && <FullScreenReader data={data} channel={channel} onClose={() => setScreenExpanded(false)} />}
-      <nav className="tv-a11y-controls" aria-label="TV remote keyboard controls">
-        {channels.map((item) => <button key={item.id} type="button" onClick={() => changeChannel(item.id)}>{item.label}</button>)}
-      </nav>
-    </main>
+        <TvRemotePanel channel={channel} powered={powered} volume={volume} muted={muted} lampEnabled={lampEnabled} onAction={onRemoteAction} remoteRef={remoteRef} />
+        <a className="tv-scroll-cue" href="#about"><span>SCROLL TO EXPLORE</span><ArrowRight size={14} /></a>
+        {screenExpanded && <FullScreenReader data={data} channel={channel} onClose={() => setScreenExpanded(false)} />}
+        <nav className="tv-a11y-controls" aria-label="TV remote keyboard controls">
+          {channels.map((item) => <button key={item.id} type="button" onClick={() => changeChannel(item.id)}>{item.label}</button>)}
+        </nav>
+    </div>
   );
 }
