@@ -6,7 +6,7 @@ import { AdaptiveDpr, ContactShadows, Environment, OrbitControls, RoundedBox, us
 import * as THREE from "three";
 import type { Certificate, Experience, PortfolioSettings } from "@/lib/content";
 import type { GithubProject } from "@/lib/github";
-import { ArrowDown } from "lucide-react";
+import { ArrowDown, ArrowDownToLine, ArrowUpRight } from "lucide-react";
 
 type TvChannel = "about" | "skills" | "projects" | "experience" | "certificates" | "contact";
 type ModelAvailability = { room: boolean };
@@ -689,31 +689,51 @@ function SceneContent({
   models: ModelAvailability;
   lampEnabled: boolean;
 }) {
-  const { size } = useThree();
+  const { size, gl, invalidate } = useThree();
   const portraitViewport = size.width < 620 || size.width < size.height;
   const sceneRef = useRef<THREE.Group>(null);
   const controlsRef = useRef<OrbitControlsInstance>(null);
   const pointerRef = useRef({ x: 0, y: 0 });
+  const visibleRef = useRef(true);
+  const motionEnabledRef = useRef(true);
 
   useEffect(() => {
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (motionPreference.matches) return;
+    motionEnabledRef.current = !motionPreference.matches;
+    const updateMotion = (event: MediaQueryListEvent) => {
+      motionEnabledRef.current = !event.matches;
+      invalidate();
+    };
     const updatePointer = (event: PointerEvent) => {
       pointerRef.current.x = (event.clientX / window.innerWidth - 0.5) * 2;
       pointerRef.current.y = (event.clientY / window.innerHeight - 0.5) * 2;
     };
+    const stage = gl.domElement.parentElement;
+    const observer = stage && typeof IntersectionObserver !== "undefined"
+      ? new IntersectionObserver(([entry]) => {
+          visibleRef.current = entry.isIntersecting;
+          if (entry.isIntersecting) invalidate();
+        })
+      : null;
+    if (stage && observer) observer.observe(stage);
     window.addEventListener("pointermove", updatePointer, { passive: true });
-    return () => window.removeEventListener("pointermove", updatePointer);
-  }, []);
+    motionPreference.addEventListener("change", updateMotion);
+    return () => {
+      window.removeEventListener("pointermove", updatePointer);
+      motionPreference.removeEventListener("change", updateMotion);
+      observer?.disconnect();
+    };
+  }, [gl, invalidate]);
 
   useFrame((state, delta) => {
-    if (!sceneRef.current) return;
-    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const idleTurn = motionPreference ? 0 : Math.sin(state.clock.elapsedTime * 0.18) * 0.18;
-    const pointerTurn = pointerRef.current.x * 0.22;
+    if (!sceneRef.current || !visibleRef.current) return;
+    const idleTurn = motionEnabledRef.current ? Math.sin(state.clock.elapsedTime * 0.18) * 0.18 : 0;
+    const pointerTurn = motionEnabledRef.current ? pointerRef.current.x * 0.22 : 0;
     const damping = 1 - Math.exp(-3.2 * Math.min(delta, 0.05));
     sceneRef.current.rotation.y += (idleTurn + pointerTurn - sceneRef.current.rotation.y) * damping;
-    sceneRef.current.rotation.x += (-pointerRef.current.y * 0.035 - sceneRef.current.rotation.x) * damping;
+    const pointerTilt = motionEnabledRef.current ? -pointerRef.current.y * 0.035 : 0;
+    sceneRef.current.rotation.x += (pointerTilt - sceneRef.current.rotation.x) * damping;
+    invalidate();
   });
 
   return (
@@ -793,10 +813,9 @@ export default function InteractiveTvRuntime({ about, experience, certificates, 
       <Canvas shadows frameloop="demand" camera={{ position: [0, 1.4, 4.2], fov: 45 }} dpr={[1, 1.4]} gl={{ antialias: true, powerPreference: "high-performance" }}>
         <SceneContent screen={screen} models={models} lampEnabled={lampEnabled} />
       </Canvas>
-      <div className="tv-hero-copy">
-        <p className="tv-hero-kicker">Portfolio / Ethiopia</p>
-        <h1>Dagim<br />Desalegn<span>.</span></h1>
-        <p className="tv-hero-role">{about.title}</p>
+      <div className="tv-hero-actions" aria-label="Portfolio actions">
+        <a href="#contact" className="tv-hero-action tv-hero-action-primary">Hire me <ArrowUpRight size={15} /></a>
+        <a href={portfolio?.cvUrl || "/assets/certificates/cv.pdf"} download className="tv-hero-action tv-hero-action-secondary"><ArrowDownToLine size={15} /> Download CV</a>
       </div>
       <a className="tv-scroll-cue" href="#about" aria-label="Scroll to About section">
         <span>Explore portfolio</span>

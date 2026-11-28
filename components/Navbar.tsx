@@ -60,8 +60,8 @@ export default function Navbar() {
             <Image src="/profile.jpg" alt="Dagim Desalegn" fill className="object-cover" sizes="40px" />
           </span>
           <span className="hidden sm:block">
-            <span className={`block font-heading text-sm font-bold tracking-tight ${scrolled ? "text-adwa-green" : "text-white"}`}>Dagim Desalegn</span>
-            <span className={`block text-[10px] uppercase tracking-[0.2em] ${scrolled ? "text-foreground/45" : "text-white/50"}`}>Full-Stack Developer</span>
+            <span className="block font-heading text-sm font-bold tracking-tight text-white">Dagim Desalegn</span>
+            <span className="block text-[10px] uppercase tracking-[0.2em] text-white/75">Full-Stack Developer</span>
           </span>
         </a>
 
@@ -85,7 +85,7 @@ export default function Navbar() {
         <div className="site-mobile-nav mobile-nav-enter border-t border-habesha-gold/25 px-5 py-5 shadow-xl md:hidden">
           <div className="mx-auto flex max-w-7xl flex-col gap-2">
             {links.map((link) => (
-              <a key={link.href} href={link.href} onClick={closeMenu} className={`rounded-xl border px-4 py-3 text-sm font-bold transition ${active === link.href ? "border-habesha-gold/50 bg-adwa-green text-white" : "border-transparent text-foreground/70 hover:border-habesha-gold/30 hover:bg-adwa-green/5 hover:text-adwa-green"}`}>
+              <a key={link.href} href={link.href} onClick={closeMenu} className={`site-mobile-nav-link rounded-xl border px-4 py-3 text-sm font-bold transition ${active === link.href ? "is-active" : ""}`}>
                 {link.label}
               </a>
             ))}
