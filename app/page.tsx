@@ -11,11 +11,7 @@ import { getSiteContent } from "@/lib/content";
 
 export default async function HomePage() {
   const [projects, content] = await Promise.all([getFeaturedGithubProjects(), getSiteContent()]);
-  const skills = [...new Set([
-    ...(content.portfolio?.skills ?? []),
-    ...projects.flatMap((project) => [project.language ?? "", ...project.topics]),
-    ...content.experience.flatMap((item) => item.technologies ?? []),
-  ].map((skill) => skill.trim()).filter((skill) => skill && skill.toLowerCase() !== "portfolio-featured"))]
+  const skills = [...new Set((content.portfolio?.skills ?? []).map((skill) => skill.trim()).filter(Boolean))]
     .sort((left, right) => left.localeCompare(right));
 
   return (

@@ -110,7 +110,7 @@ export default function Skills({ skills }: { skills: string[] }) {
             ))}
           </ul>
         ) : (
-          <p className="mt-6 text-center text-sm text-foreground/65">Skills will appear here as technologies are added to projects and experience.</p>
+          <p className="mt-6 text-center text-sm text-foreground/65">No skills have been added yet.</p>
         )}
       </div>
     </section>

@@ -6,7 +6,7 @@ import { AdaptiveDpr, ContactShadows, Environment, OrbitControls, RoundedBox, us
 import * as THREE from "three";
 import type { Certificate, Experience, PortfolioSettings } from "@/lib/content";
 import type { GithubProject } from "@/lib/github";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 
 type TvChannel = "about" | "skills" | "projects" | "experience" | "certificates" | "contact";
 type ModelAvailability = { room: boolean };
@@ -813,9 +813,6 @@ export default function InteractiveTvRuntime({ about, experience, certificates, 
       <Canvas shadows frameloop="demand" camera={{ position: [0, 1.4, 4.2], fov: 45 }} dpr={[1, 1.4]} gl={{ antialias: true, powerPreference: "high-performance" }}>
         <SceneContent screen={screen} models={models} lampEnabled={lampEnabled} />
       </Canvas>
-      <div className="tv-hero-actions" aria-label="Portfolio actions">
-        <a href="#contact" className="tv-hero-action tv-hero-action-primary">Hire me <ArrowUpRight size={15} /></a>
-      </div>
       <a className="tv-scroll-cue" href="#about" aria-label="Scroll to About section">
         <span>Explore portfolio</span>
         <span className="tv-scroll-cue-icon" aria-hidden="true"><ArrowDown size={16} /></span>
