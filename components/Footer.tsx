@@ -1,8 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
-import { ArrowUpRight, Github, Instagram, Linkedin, Menu, Twitter, X } from "lucide-react";
+import { ArrowUpRight, Github, Instagram, Linkedin, Twitter } from "lucide-react";
 
 const socials = [
   { label: "GitHub", href: "https://github.com/dagimdesalegn", icon: Github },
@@ -21,8 +20,6 @@ const navigation = [
 ];
 
 export default function Footer() {
-  const [navigationOpen, setNavigationOpen] = useState(false);
-
   return (
     <footer className="relative overflow-hidden border-t border-habesha-gold/30 bg-adwa-green text-white">
       <div className="absolute inset-0 tibeb-grid-dark opacity-30" />
@@ -48,25 +45,12 @@ export default function Footer() {
           </div>
 
           <div className="footer-reveal">
-            <div className="flex items-center justify-between">
-              <p className="text-[10px] font-black uppercase tracking-[0.22em] text-habesha-gold">Navigate</p>
-              <button
-                type="button"
-                className="footer-menu-toggle"
-                aria-label={navigationOpen ? "Close footer navigation" : "Open footer navigation"}
-                aria-expanded={navigationOpen}
-                aria-controls="footer-navigation"
-                onClick={() => setNavigationOpen((open) => !open)}
-              >
-                {navigationOpen ? <X size={18} /> : <Menu size={18} />}
-              </button>
-            </div>
-            <nav id="footer-navigation" aria-label="Footer navigation" className={`footer-navigation mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-1 ${navigationOpen ? "is-open" : ""}`}>
+            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-habesha-gold">Navigate</p>
+            <nav id="footer-navigation" aria-label="Footer navigation" className="footer-navigation mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-1">
               {navigation.map(([label, href]) => (
                 <a
                   key={href}
                   href={href}
-                  onClick={() => setNavigationOpen(false)}
                   className="group flex min-h-10 items-center justify-between rounded-xl border border-white/10 bg-white/[0.035] px-3 text-xs font-semibold text-white/55 transition hover:-translate-y-0.5 hover:border-habesha-gold/35 hover:bg-white/[0.07] hover:text-white"
                 >
                   <span>{label}</span>

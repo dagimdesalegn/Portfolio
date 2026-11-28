@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
+import Navbar from "@/components/Navbar";
 import { Inter, Noto_Sans_Ethiopic, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
@@ -44,6 +45,7 @@ export default function RootLayout({
   return (
     <html lang="en" data-room-mode="night" className={`${spaceGrotesk.variable} ${inter.variable} ${notoEthiopic.variable}`}>
       <body className="bg-background font-body text-foreground antialiased">
+        <Navbar />
         {children}
         <Analytics />
       </body>

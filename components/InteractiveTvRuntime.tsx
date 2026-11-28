@@ -671,9 +671,9 @@ function ResponsiveCamera() {
   const { camera, size } = useThree();
   useEffect(() => {
     const portraitViewport = size.width < 620 || size.width < size.height;
-    camera.position.set(portraitViewport ? 0.3 : 0, portraitViewport ? 1.55 : 1.4, 4.2);
+    camera.position.set(0, portraitViewport ? 1.65 : 1.4, portraitViewport ? 6.2 : 4.2);
     if (camera instanceof THREE.PerspectiveCamera) {
-      camera.fov = portraitViewport ? 105 : 45;
+      camera.fov = portraitViewport ? 50 : 45;
       camera.updateProjectionMatrix();
     }
   }, [camera, size.height, size.width]);
@@ -697,7 +697,7 @@ function SceneContent({
     <>
       <ResponsiveCamera />
       <RoomLighting lampEnabled={lampEnabled} />
-      <group ref={sceneRef} position={portraitViewport ? [-0.7, 0, 0] : [0, 0, 0]}>
+      <group ref={sceneRef} position={[0, 0, 0]}>
         <RoomArchitecture hasModel={models.room} />
         <MediaConsole />
         <Television screen={screen} />

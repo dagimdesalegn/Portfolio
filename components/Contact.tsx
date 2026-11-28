@@ -3,23 +3,37 @@
 import { FormEvent, useState } from "react";
 import { CheckCircle2, Send } from "lucide-react";
 
-type ContactProps = { submitContact: (formData: FormData) => Promise<{ ok: boolean; message: string }> };
-
-export default function Contact({ submitContact }: ContactProps) {
+export default function Contact() {
   const [status, setStatus] = useState("");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const form = event.currentTarget;
+    const formData = new FormData(form);
     setStatus("Sending...");
-    const result = await submitContact(new FormData(event.currentTarget));
-    setStatus(result.message);
-    if (result.ok) event.currentTarget.reset();
+
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: String(formData.get("name") ?? ""),
+          email: String(formData.get("email") ?? ""),
+          message: String(formData.get("message") ?? ""),
+        }),
+      });
+      const result = (await response.json()) as { ok: boolean; message: string };
+      setStatus(result.message);
+      if (result.ok) form.reset();
+    } catch {
+      setStatus("The message could not be sent.");
+    }
   }
 
   return (
     <section id="contact" className="site-section site-section-contact relative overflow-hidden py-20 sm:py-24">
       <div className="mx-auto max-w-4xl rounded-[2.2rem] border border-habesha-gold/30 bg-white/75 p-1 shadow-tibeb backdrop-blur">
-        <div className="rounded-[1.7rem] bg-background/90 p-6 sm:p-9 lg:p-11">
+        <div className="rounded-[1.7rem] bg-background/90 p-5 text-left sm:p-9 lg:p-11">
           <div className="max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-[0.24em] text-terracotta">Contact</p>
             <h2 className="mt-2 font-heading text-3xl font-bold tracking-tight text-adwa-green sm:text-4xl">Send a message</h2>
