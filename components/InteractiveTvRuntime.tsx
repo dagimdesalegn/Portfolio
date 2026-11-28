@@ -693,6 +693,29 @@ function SceneContent({
   const portraitViewport = size.width < 620 || size.width < size.height;
   const sceneRef = useRef<THREE.Group>(null);
   const controlsRef = useRef<OrbitControlsInstance>(null);
+  const pointerRef = useRef({ x: 0, y: 0 });
+
+  useEffect(() => {
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (motionPreference.matches) return;
+    const updatePointer = (event: PointerEvent) => {
+      pointerRef.current.x = (event.clientX / window.innerWidth - 0.5) * 2;
+      pointerRef.current.y = (event.clientY / window.innerHeight - 0.5) * 2;
+    };
+    window.addEventListener("pointermove", updatePointer, { passive: true });
+    return () => window.removeEventListener("pointermove", updatePointer);
+  }, []);
+
+  useFrame((state, delta) => {
+    if (!sceneRef.current) return;
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const idleTurn = motionPreference ? 0 : Math.sin(state.clock.elapsedTime * 0.18) * 0.18;
+    const pointerTurn = pointerRef.current.x * 0.22;
+    const damping = 1 - Math.exp(-3.2 * Math.min(delta, 0.05));
+    sceneRef.current.rotation.y += (idleTurn + pointerTurn - sceneRef.current.rotation.y) * damping;
+    sceneRef.current.rotation.x += (-pointerRef.current.y * 0.035 - sceneRef.current.rotation.x) * damping;
+  });
+
   return (
     <>
       <ResponsiveCamera />

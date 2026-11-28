@@ -20,7 +20,7 @@ export default async function HomePage() {
         projects={projects}
         portfolio={content.portfolio}
       >
-        <About content={content.about} />
+        <About content={content.about} heroImageUrl={content.portfolio?.heroImageUrl} />
         <Projects projects={projects} />
         <Experience items={content.experience} />
         <Certificates items={content.certificates} />
