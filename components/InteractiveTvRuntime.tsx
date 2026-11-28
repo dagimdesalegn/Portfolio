@@ -671,9 +671,9 @@ function ResponsiveCamera() {
   const { camera, size } = useThree();
   useEffect(() => {
     const portraitViewport = size.width < 620 || size.width < size.height;
-    camera.position.set(0, portraitViewport ? 1.65 : 1.4, portraitViewport ? 6.2 : 4.2);
+    camera.position.set(0, portraitViewport ? 1.75 : 1.4, portraitViewport ? 7.6 : 4.2);
     if (camera instanceof THREE.PerspectiveCamera) {
-      camera.fov = portraitViewport ? 50 : 45;
+      camera.fov = portraitViewport ? 46 : 45;
       camera.updateProjectionMatrix();
     }
   }, [camera, size.height, size.width]);
@@ -703,7 +703,7 @@ function SceneContent({
         <Television screen={screen} />
       </group>
       <ContactShadows position={[0, 0.014, 0]} opacity={0.44} scale={7} blur={2.5} far={3.2} color="#100d0b" />
-      <OrbitControls ref={controlsRef} target={portraitViewport ? [0.3, 1.25, 0] : [0, 1.25, 0]} enableDamping dampingFactor={0.075} enablePan={false} enableZoom={false} minPolarAngle={0.35} maxPolarAngle={Math.PI / 2 - 0.05} minAzimuthAngle={-Infinity} maxAzimuthAngle={Infinity} minDistance={3.1} maxDistance={4.2} />
+          <OrbitControls ref={controlsRef} target={[0, 1.25, 0]} enableDamping dampingFactor={0.075} enablePan={false} enableZoom={false} minPolarAngle={0.35} maxPolarAngle={Math.PI / 2 - 0.05} minAzimuthAngle={-Infinity} maxAzimuthAngle={Infinity} minDistance={3.1} maxDistance={portraitViewport ? 8.5 : 4.2} />
       <AdaptiveDpr pixelated />
     </>
   );

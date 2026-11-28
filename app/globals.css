@@ -329,7 +329,7 @@ html[data-room-mode="night"] body { color: #eadcc7; background: #061b14; }
 html[data-room-mode="night"] .site-section { color: #eadcc7; background: linear-gradient(180deg, #0b241b, #071b15); }
 html[data-room-mode="night"] .site-section h2, html[data-room-mode="night"] .site-section h3 { color: #f0dfc5; }
 html[data-room-mode="night"] .site-section p { color: rgba(240, 223, 197, .78); }
-html[data-room-mode="night"] .site-section span { color: rgba(240, 223, 197, .72); }
+html[data-room-mode="night"] .site-section span { color: rgba(240, 223, 197, .82); }
 html[data-room-mode="night"] .site-section article p,
 html[data-room-mode="night"] .site-section article h3,
 html[data-room-mode="night"] .site-section article span,
@@ -343,7 +343,21 @@ html[data-room-mode="day"] body { background: #f9f6f0; }
 .portfolio-story .site-section h2,
 .portfolio-story .site-section h3,
 .portfolio-story .site-section p,
-.portfolio-story .site-section label { opacity:1 !important; visibility:visible !important; }
+.portfolio-story .site-section label,
+.portfolio-story .site-section span { opacity:1 !important; visibility:visible !important; }
+.portfolio-story .site-section article p,
+.portfolio-story .site-section article span,
+.portfolio-story .site-section article label,
+.portfolio-story .site-section .text-foreground\/55,
+.portfolio-story .site-section .text-foreground\/50,
+.portfolio-story .site-section .text-foreground\/45,
+.portfolio-story .site-section .text-foreground\/40,
+.portfolio-story .site-section .text-foreground\/30,
+.portfolio-story .site-section .text-foreground\/58 { color:rgba(26,26,26,.78) !important; }
+.portfolio-story .site-section .text-adwa-green,
+.portfolio-story .site-section h2,
+.portfolio-story .site-section h3 { color:#1E3A32 !important; }
+.portfolio-story .site-section .text-terracotta { color:#B95C42 !important; }
 @media (max-width: 900px) {
   .room-copy { top: 19%; width: 37vw; }
   .room-tv-overlay { top: 31%; right: 4%; width: 235px; }
@@ -691,7 +705,7 @@ html[data-room-mode="day"] .portfolio-story .site-section { background:linear-gr
   .tv-scroll-cue { right:0; bottom:max(18px, env(safe-area-inset-bottom)); left:0; width:max-content; max-width:calc(100% - 32px); margin-inline:auto; transform:none; }
   .tv-scroll-cue:hover { transform:translateY(-3px); }
   .portfolio-story .site-section h2 { text-align:center; }
-  .portfolio-story .site-section p { overflow-wrap:anywhere; }
+  .portfolio-story .site-section p { overflow-wrap:anywhere; color:rgba(26,26,26,.82); }
 }
 .footer-menu-toggle,
 .footer-menu-toggle:focus,

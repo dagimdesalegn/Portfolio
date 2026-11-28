@@ -74,7 +74,7 @@ export default function Projects({ projects }: { projects: GithubProject[] }) {
                     {project.topics
                       .filter((topic) => topic.trim().toLowerCase() !== "portfolio-featured")
                       .map((topic) => (
-                        <span key={topic} className="rounded-full border border-habesha-gold/35 bg-background/70 px-2.5 py-1 text-[10px] font-semibold text-foreground/55">{topic}</span>
+                        <span key={topic} className="rounded-full border border-habesha-gold/35 bg-adwa-green/8 px-2.5 py-1 text-[10px] font-bold text-adwa-green">{topic}</span>
                       ))}
                   </div>
                 )}
