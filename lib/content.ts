@@ -25,13 +25,21 @@ export type Certificate = {
   order?: number;
 };
 
+export type PortfolioSettings = {
+  heroImageUrl: string;
+  cvUrl: string;
+  skills: string[];
+};
+
 export type SiteContent = {
   about: { eyebrow: string; title: string; body: string };
   experience: Experience[];
   certificates: Certificate[];
+  portfolio?: Partial<PortfolioSettings>;
 };
 
 export async function getSiteContent(): Promise<SiteContent> {
+  const defaults = fallback as SiteContent;
   const repo = process.env.GITHUB_REPO || "dagimdesalegn/Portfolio";
   const branch = process.env.GITHUB_BRANCH || "main";
   const url = `https://raw.githubusercontent.com/${repo}/${branch}/data/site-content.json`;
@@ -40,7 +48,13 @@ export async function getSiteContent(): Promise<SiteContent> {
     if (!response.ok) return fallback as SiteContent;
     const content = (await response.json()) as SiteContent;
     return {
+      ...defaults,
       ...content,
+      portfolio: {
+        ...defaults.portfolio,
+        ...content.portfolio,
+        skills: content.portfolio?.skills ?? defaults.portfolio?.skills ?? [],
+      },
       experience: (content.experience || []).filter(item => item.visible !== false).sort((a,b) => (a.order ?? 0) - (b.order ?? 0)),
       certificates: (content.certificates || []).filter(item => item.visible !== false).sort((a,b) => (a.order ?? 0) - (b.order ?? 0)),
     };

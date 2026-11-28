@@ -21,6 +21,11 @@ export async function GET() {
         title: "",
         body: "",
       },
+      portfolio: {
+        heroImageUrl: "/profile.jpg",
+        cvUrl: "/assets/certificates/cv.pdf",
+        skills: [],
+      },
       experience: [],
       certificates: [],
     });

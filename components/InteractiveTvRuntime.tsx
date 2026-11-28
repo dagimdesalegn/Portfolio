@@ -4,7 +4,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, OrbitControls, RoundedBox, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
-import type { Certificate, Experience } from "@/lib/content";
+import type { Certificate, Experience, PortfolioSettings } from "@/lib/content";
 import type { GithubProject } from "@/lib/github";
 import { ArrowRight, ChevronLeft, ChevronRight, Expand, LampDesk, Minus, Power, Plus, Volume2, VolumeX, X } from "lucide-react";
 
@@ -17,6 +17,7 @@ export type TvPortfolioData = {
   experience: Experience[];
   certificates: Certificate[];
   projects: GithubProject[];
+  portfolio?: Partial<PortfolioSettings>;
 };
 
 type ScreenProps = {
@@ -27,6 +28,11 @@ type ScreenProps = {
   volume: number;
   muted: boolean;
   volumeVisible: boolean;
+};
+
+type TvScreenAssets = {
+  projects: Map<number, HTMLImageElement>;
+  certificates: Map<string, HTMLImageElement>;
 };
 
 const channels: { id: TvChannel; label: string; number: string }[] = [
@@ -70,6 +76,7 @@ function wrapText(context: CanvasRenderingContext2D, text: string, x: number, y:
 
 function getSkills(data: TvPortfolioData) {
   const values = [
+    ...(data.portfolio?.skills ?? []),
     ...data.projects.flatMap((project) => [project.language ?? "", ...project.topics]),
     ...data.experience.flatMap((item) => item.technologies ?? []),
   ];
@@ -83,6 +90,24 @@ function pageCount(data: TvPortfolioData, channel: TvChannel) {
   if (channel === "experience") return Math.max(1, Math.ceil(data.experience.length / 2));
   if (channel === "certificates") return Math.max(1, Math.ceil(data.certificates.length / 2));
   return 1;
+}
+
+function playPowerChime(contextRef: { current: AudioContext | null }, poweredOn: boolean) {
+  const context = contextRef.current ?? new window.AudioContext();
+  contextRef.current = context;
+  if (context.state === "suspended") void context.resume();
+  const oscillator = context.createOscillator();
+  const gain = context.createGain();
+  const now = context.currentTime;
+  oscillator.type = "sine";
+  oscillator.frequency.setValueAtTime(poweredOn ? 460 : 330, now);
+  oscillator.frequency.exponentialRampToValueAtTime(poweredOn ? 740 : 150, now + 0.24);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.035, now + 0.035);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
+  oscillator.connect(gain).connect(context.destination);
+  oscillator.start(now);
+  oscillator.stop(now + 0.31);
 }
 
 function drawTopBar(context: CanvasRenderingContext2D, channel: TvChannel, page: number, totalPages: number, time: number) {
@@ -150,7 +175,7 @@ function drawRecord(context: CanvasRenderingContext2D, title: string, meta: stri
   wrapText(context, body, 66, y + 27, 865, 18, 3);
 }
 
-function drawPortfolioScreen(context: CanvasRenderingContext2D, props: ScreenProps, time: number, brightness: number, portrait: HTMLImageElement | null) {
+function drawPortfolioScreen(context: CanvasRenderingContext2D, props: ScreenProps, time: number, brightness: number, portrait: HTMLImageElement | null, assets: TvScreenAssets) {
   context.fillStyle = "#020504";
   context.fillRect(0, 0, 1024, 576);
   if (!props.powered && brightness < 0.01) return;
@@ -224,14 +249,38 @@ function drawPortfolioScreen(context: CanvasRenderingContext2D, props: ScreenPro
     if (!items.length) {
       drawRecord(context, "No featured projects", "", "There are no public projects marked for this portfolio yet.", 244, "#82bfa0");
     } else {
-      items.forEach((project, index) => drawRecord(
-        context,
-        project.name,
-        project.language ?? "Project",
-        project.description ?? project.topics.join(" / "),
-        244 + index * 158,
-        index === 0 ? "#92c9a4" : "#d8ae79",
-      ));
+      items.forEach((project, index) => {
+        const top = 207 + index * 174;
+        const preview = assets.projects.get(project.id);
+        if (preview) {
+          context.save();
+          context.beginPath();
+          context.roundRect(50, top, 300, 146, 8);
+          context.clip();
+          context.drawImage(preview, 50, top, 300, 146);
+          context.restore();
+        } else {
+          context.fillStyle = "rgba(146, 201, 164, .08)";
+          context.fillRect(50, top, 300, 146);
+          context.fillStyle = "#92c9a4";
+          context.font = "700 11px Arial, sans-serif";
+          context.fillText("PROJECT PREVIEW", 68, top + 28);
+          context.fillStyle = "rgba(239,236,220,.75)";
+          context.font = "600 17px Arial, sans-serif";
+          wrapText(context, project.name, 68, top + 65, 258, 22, 2);
+        }
+        context.fillStyle = index === 0 ? "#92c9a4" : "#d8ae79";
+        context.fillRect(374, top, 3, 140);
+        context.fillStyle = "#efecdf";
+        context.font = "600 20px Arial, sans-serif";
+        wrapText(context, project.name, 394, top + 22, 560, 25, 2);
+        context.fillStyle = "#a8d5b3";
+        context.font = "600 12px Arial, sans-serif";
+        context.fillText(project.language ?? "Project", 394, top + 65);
+        context.fillStyle = "rgba(235,234,220,.68)";
+        context.font = "400 13px Arial, sans-serif";
+        wrapText(context, project.description ?? project.topics.join(" / "), 394, top + 91, 560, 18, 3);
+      });
     }
   } else if (props.channel === "experience") {
     drawTitle(context, "Experience", "Published professional roles");
@@ -254,14 +303,38 @@ function drawPortfolioScreen(context: CanvasRenderingContext2D, props: ScreenPro
     if (!items.length) {
       drawRecord(context, "No certificates listed", "", "No certificates are currently published.", 244, "#82bfa0");
     } else {
-      items.forEach((item, index) => drawRecord(
-        context,
-        item.title,
-        `${item.issuer}${item.date ? ` / ${item.date}` : ""}`,
-        item.description ?? item.credentialId ?? "",
-        244 + index * 158,
-        index === 0 ? "#92c9a4" : "#d8ae79",
-      ));
+      items.forEach((item, index) => {
+        const top = 207 + index * 174;
+        const image = assets.certificates.get(item.id);
+        if (image) {
+          context.save();
+          context.beginPath();
+          context.roundRect(50, top, 230, 146, 8);
+          context.clip();
+          const scale = Math.max(230 / image.naturalWidth, 146 / image.naturalHeight);
+          const width = image.naturalWidth * scale;
+          const height = image.naturalHeight * scale;
+          context.drawImage(image, 50 + (230 - width) / 2, top + (146 - height) / 2, width, height);
+          context.restore();
+        } else {
+          context.fillStyle = "rgba(146, 201, 164, .08)";
+          context.fillRect(50, top, 230, 146);
+          context.fillStyle = "#92c9a4";
+          context.font = "700 11px Arial, sans-serif";
+          context.fillText("CREDENTIAL", 68, top + 30);
+        }
+        context.fillStyle = index === 0 ? "#92c9a4" : "#d8ae79";
+        context.fillRect(302, top, 3, 140);
+        context.fillStyle = "#efecdf";
+        context.font = "600 18px Arial, sans-serif";
+        wrapText(context, item.title, 323, top + 23, 620, 23, 2);
+        context.fillStyle = "#a8d5b3";
+        context.font = "600 12px Arial, sans-serif";
+        context.fillText(`${item.issuer}${item.date ? ` / ${item.date}` : ""}`, 323, top + 67);
+        context.fillStyle = "rgba(235,234,220,.68)";
+        context.font = "400 13px Arial, sans-serif";
+        wrapText(context, item.description ?? item.credentialId ?? "", 323, top + 92, 610, 18, 3);
+      });
     }
   } else {
     drawTitle(context, "Contact", "Public profiles currently linked from the portfolio");
@@ -309,6 +382,8 @@ function TvScreen(props: ScreenProps) {
     return value;
   }, [canvas]);
   const [portrait, setPortrait] = useState<HTMLImageElement | null>(null);
+  const assets = useRef<TvScreenAssets>({ projects: new Map(), certificates: new Map() });
+  const heroImageUrl = props.data.portfolio?.heroImageUrl?.trim() || "/profile.jpg";
   const elapsed = useRef(0);
   const frameTime = useRef(0);
   const brightness = useRef(0);
@@ -317,9 +392,38 @@ function TvScreen(props: ScreenProps) {
     let active = true;
     const image = new Image();
     image.onload = () => { if (active) setPortrait(image); };
-    image.src = "/profile.jpg";
+    image.crossOrigin = "anonymous";
+    image.src = heroImageUrl;
     return () => { active = false; image.onload = null; };
-  }, []);
+  }, [heroImageUrl]);
+
+  useEffect(() => {
+    let active = true;
+    assets.current = { projects: new Map(), certificates: new Map() };
+    const loadImage = (key: string, url: string, fallbackUrl?: string, retrying = false) => {
+      if (!url) return;
+      const image = new Image();
+      image.crossOrigin = "anonymous";
+      image.onload = () => {
+        if (!active) return;
+        const separator = key.indexOf(":");
+        const type = key.slice(0, separator);
+        const id = key.slice(separator + 1);
+        if (type === "project") assets.current.projects.set(Number(id), image);
+        if (type === "certificate") assets.current.certificates.set(id, image);
+      };
+      image.onerror = () => {
+        if (!retrying && fallbackUrl && fallbackUrl !== url) loadImage(key, fallbackUrl, undefined, true);
+      };
+      image.src = url;
+    };
+    props.data.projects.forEach((project) => loadImage(`project:${project.id}`, project.screenshot_url, project.fallback_screenshot_url));
+    props.data.certificates.forEach((certificate) => loadImage(`certificate:${certificate.id}`, certificate.imageUrl ?? ""));
+    return () => {
+      active = false;
+      assets.current = { projects: new Map(), certificates: new Map() };
+    };
+  }, [props.data.certificates, props.data.projects]);
 
   useFrame((_, delta) => {
     elapsed.current += delta;
@@ -329,7 +433,7 @@ function TvScreen(props: ScreenProps) {
     frameTime.current = 0;
     const context = canvas.getContext("2d");
     if (!context) return;
-    drawPortfolioScreen(context, props, elapsed.current, brightness.current, portrait);
+    drawPortfolioScreen(context, props, elapsed.current, brightness.current, portrait, assets.current);
     texture.needsUpdate = true;
   });
 
@@ -557,7 +661,7 @@ function ResponsiveCamera() {
     const portraitViewport = size.width < 620 || size.width < size.height;
     camera.position.set(portraitViewport ? 0.3 : 0, portraitViewport ? 1.55 : 1.4, 4.2);
     if (camera instanceof THREE.PerspectiveCamera) {
-      camera.fov = portraitViewport ? 95 : 45;
+      camera.fov = portraitViewport ? 105 : 45;
       camera.updateProjectionMatrix();
     }
   }, [camera, size.height, size.width]);
@@ -571,7 +675,7 @@ function SceneContent({ screen, models, lampEnabled }: { screen: ScreenProps; mo
     <>
       <ResponsiveCamera />
       <RoomLighting lampEnabled={lampEnabled} />
-      <group position={portraitViewport ? [-0.2, 0, 0] : [0, 0, 0]}>
+      <group position={portraitViewport ? [-0.7, 0, 0] : [0, 0, 0]}>
         <RoomArchitecture hasModel={models.room} />
         <MediaConsole />
         <Television screen={screen} />
@@ -582,12 +686,22 @@ function SceneContent({ screen, models, lampEnabled }: { screen: ScreenProps; mo
   );
 }
 
+function ProjectImage({ project }: { project: GithubProject }) {
+  const [source, setSource] = useState(project.screenshot_url);
+  const [failed, setFailed] = useState(false);
+  if (failed) return <div className="tv-reader-image-empty" aria-label={`${project.name} preview unavailable`}>{project.language || "PROJECT"}</div>;
+  return <img className="tv-reader-project-image" src={source} alt={`${project.name} live preview`} loading="lazy" onError={() => {
+    if (source !== project.fallback_screenshot_url) setSource(project.fallback_screenshot_url);
+    else setFailed(true);
+  }} />;
+}
+
 function ChannelContent({ data, channel }: { data: TvPortfolioData; channel: TvChannel }) {
   if (channel === "about") {
     return (
       <div className="tv-fullscreen-about">
-        <div><p className="tv-reader-kicker">{data.about.eyebrow}</p><h2>{data.about.title}</h2>{data.about.body.split(/\r?\n\s*\r?\n/).filter(Boolean).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
-        <img src="/profile.jpg" alt="Dagim Desalegn" />
+        <div><p className="tv-reader-kicker">{data.about.eyebrow}</p><h2>{data.about.title}</h2>{data.about.body.split(/\r?\n\s*\r?\n/).filter(Boolean).map((paragraph, index) => <p key={index}>{paragraph}</p>)}{data.portfolio?.cvUrl && <a className="tv-reader-cv" href={data.portfolio.cvUrl} target="_blank" rel="noreferrer" download>Open CV <ArrowRight size={16} /></a>}</div>
+        <img src={data.portfolio?.heroImageUrl || "/profile.jpg"} alt="Dagim Desalegn" />
       </div>
     );
   }
@@ -596,13 +710,13 @@ function ChannelContent({ data, channel }: { data: TvPortfolioData; channel: TvC
     return <><p className="tv-reader-intro">Technologies and tools gathered from published projects and experience.</p>{skills.length ? <ul className="tv-reader-skills">{skills.map((skill) => <li key={skill}>{skill}</li>)}</ul> : <p>No skills are published yet.</p>}</>;
   }
   if (channel === "projects") {
-    return data.projects.length ? <div className="tv-reader-records">{data.projects.map((project) => <article key={project.id}><div><p className="tv-reader-kicker">{project.language || "Project"}</p><h2>{project.name}</h2><p>{project.description || project.topics.join(" / ")}</p></div><a href={project.production_url || project.html_url} target="_blank" rel="noreferrer">Open project <ArrowRight size={16} /></a></article>)}</div> : <p>No featured projects are published yet.</p>;
+    return data.projects.length ? <div className="tv-reader-records tv-reader-projects">{data.projects.map((project) => <article key={project.id}><ProjectImage project={project} /><div><p className="tv-reader-kicker">{project.language || "Project"}</p><h2>{project.name}</h2><p>{project.description || project.topics.join(" / ")}</p><a href={project.production_url || project.html_url} target="_blank" rel="noreferrer">Open project <ArrowRight size={16} /></a></div></article>)}</div> : <p>No featured projects are published yet.</p>;
   }
   if (channel === "experience") {
     return data.experience.length ? <div className="tv-reader-records">{data.experience.map((item) => <article key={item.id}><div><p className="tv-reader-kicker">{item.company} / {item.period}</p><h2>{item.role}</h2><p>{item.description}</p>{item.technologies?.length ? <p className="tv-reader-meta">{item.technologies.join(" · ")}</p> : null}</div></article>)}</div> : <p>No experience is published yet.</p>;
   }
   if (channel === "certificates") {
-    return data.certificates.length ? <div className="tv-reader-records">{data.certificates.map((item) => <article key={item.id}><div><p className="tv-reader-kicker">{item.issuer}{item.date ? ` / ${item.date}` : ""}</p><h2>{item.title}</h2><p>{item.description || item.credentialId}</p></div>{item.credentialUrl ? <a href={item.credentialUrl} target="_blank" rel="noreferrer">Verify <ArrowRight size={16} /></a> : null}</article>)}</div> : <p>No certificates are published yet.</p>;
+    return data.certificates.length ? <div className="tv-reader-records tv-reader-certificates">{data.certificates.map((item) => <article key={item.id}>{item.imageUrl ? <img className="tv-reader-certificate-image" src={item.imageUrl} alt={`${item.title} certificate`} loading="lazy" /> : null}<div><p className="tv-reader-kicker">{item.issuer}{item.date ? ` / ${item.date}` : ""}</p><h2>{item.title}</h2><p>{item.description || item.credentialId}</p>{item.credentialUrl ? <a href={item.credentialUrl} target="_blank" rel="noreferrer">Verify <ArrowRight size={16} /></a> : null}</div></article>)}</div> : <p>No certificates are published yet.</p>;
   }
   return <div className="tv-reader-socials">{socialLinks.map((item) => <a key={item.label} href={`https://${item.href}`} target="_blank" rel="noreferrer">{item.label}<span>{item.href}</span><ArrowRight size={16} /></a>)}</div>;
 }
@@ -631,10 +745,10 @@ function FullScreenReader({ data, channel, onClose }: { data: TvPortfolioData; c
 function TvRemotePanel({ channel, powered, volume, muted, lampEnabled, onAction }: { channel: TvChannel; powered: boolean; volume: number; muted: boolean; lampEnabled: boolean; onAction: (action: string, channel?: TvChannel) => void }) {
   return (
     <aside className="tv-control-remote" aria-label="Television remote control">
-      <div className="tv-control-heading"><span className={`tv-control-power-light ${powered ? "is-on" : ""}`} /><span>SMART TV / CONTROL</span></div>
+      <div className="tv-control-heading"><span className={`tv-control-power-light ${powered ? "is-on" : ""}`} /><span>REMOTE / 6 CHANNELS</span></div>
       <button type="button" className={`tv-control-power ${powered ? "is-on" : ""}`} onClick={() => onAction("power")} aria-pressed={powered}><Power size={18} /><span>{powered ? "Power off" : "Power on"}</span></button>
       <div className="tv-control-channel-grid" role="group" aria-label="Portfolio channels">
-        {channels.map((item) => <button key={item.id} type="button" className={`tv-control-channel ${channel === item.id ? "is-selected" : ""}`} onClick={() => onAction("channel", item.id)} aria-pressed={channel === item.id}><span>{item.number}</span><b>{item.label}</b></button>)}
+        {channels.map((item) => <button key={item.id} type="button" data-channel={item.id} className={`tv-control-channel ${channel === item.id ? "is-selected" : ""}`} onClick={() => onAction("channel", item.id)} aria-pressed={channel === item.id}><span>{item.number}</span><b>{item.label}</b></button>)}
       </div>
       <div className="tv-control-transport">
         <button type="button" onClick={() => onAction("previousPage")} aria-label="Previous screen page"><ChevronLeft size={17} /></button>
@@ -660,10 +774,14 @@ export default function InteractiveTvRuntime({ about, experience, certificates, 
   const [lampEnabled, setLampEnabled] = useState(true);
   const [screenExpanded, setScreenExpanded] = useState(false);
   const volumeTimer = useRef<number | null>(null);
+  const audioContext = useRef<AudioContext | null>(null);
   const data = useMemo(() => ({ about, experience, certificates, projects }), [about, experience, certificates, projects]);
 
   useEffect(() => {
-    return () => { if (volumeTimer.current) window.clearTimeout(volumeTimer.current); };
+    return () => {
+      if (volumeTimer.current) window.clearTimeout(volumeTimer.current);
+      void audioContext.current?.close();
+    };
   }, []);
 
   const totalPages = pageCount(data, channel);
@@ -679,6 +797,7 @@ export default function InteractiveTvRuntime({ about, experience, certificates, 
   const changePage = (amount: number) => setPage((current) => (current + amount + totalPages) % totalPages);
   const onRemoteAction = (action: string, requestedChannel?: TvChannel) => {
     if (action === "power") {
+      playPowerChime(audioContext, !powered);
       if (!powered) {
         setChannel("about");
         setPage(0);

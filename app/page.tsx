@@ -12,6 +12,7 @@ export default async function HomePage() {
         experience={content.experience}
         certificates={content.certificates}
         projects={projects}
+        portfolio={content.portfolio}
       />
     </main>
   );

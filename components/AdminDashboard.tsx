@@ -13,12 +13,13 @@ import {
   ImagePlus,
   LogOut,
   Mail,
+  MonitorPlay,
   Plus,
   Save,
   ShieldCheck,
   Trash2,
 } from "lucide-react";
-import type { Certificate, Experience, SiteContent } from "@/lib/content";
+import type { Certificate, Experience, PortfolioSettings, SiteContent } from "@/lib/content";
 
 type AdminMessage = {
   id: string;
@@ -28,21 +29,34 @@ type AdminMessage = {
   created_at: string;
 };
 
-type AdminTab = "experience" | "certificates" | "messages" | "about";
+type AdminTab = "tv" | "experience" | "certificates" | "messages" | "about";
 type Notice = { kind: "success" | "error" | "info"; text: string } | null;
 
 const emptyContent: SiteContent = {
   about: { eyebrow: "About me", title: "", body: "" },
   experience: [],
   certificates: [],
+  portfolio: { heroImageUrl: "/profile.jpg", cvUrl: "/assets/certificates/cv.pdf", skills: [] },
 };
 
 const tabs: { id: AdminTab; label: string; icon: typeof BriefcaseBusiness }[] = [
+  { id: "tv", label: "TV Setup", icon: MonitorPlay },
   { id: "experience", label: "Experience", icon: BriefcaseBusiness },
   { id: "certificates", label: "Certificates", icon: Award },
   { id: "messages", label: "Messages", icon: Mail },
   { id: "about", label: "About", icon: FileText },
 ];
+
+function normalizeContent(value: Partial<SiteContent>): SiteContent {
+  return {
+    ...emptyContent,
+    ...value,
+    about: { ...emptyContent.about, ...value.about },
+    portfolio: { ...emptyContent.portfolio, ...value.portfolio, skills: value.portfolio?.skills ?? [] },
+    experience: value.experience ?? [],
+    certificates: value.certificates ?? [],
+  };
+}
 
 export default function AdminDashboard() {
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
@@ -63,7 +77,7 @@ export default function AdminDashboard() {
         const response = await fetch("/api/admin/content");
         if (!active) return;
         if (response.ok) {
-          setContent(await response.json() as SiteContent);
+          setContent(normalizeContent(await response.json() as Partial<SiteContent>));
           setLoggedIn(true);
           await loadMessages(active);
         } else {
@@ -108,7 +122,7 @@ export default function AdminDashboard() {
       }
       const contentResponse = await fetch("/api/admin/content");
       if (!contentResponse.ok) throw new Error("Signed in, but portfolio content could not be loaded.");
-      setContent(await contentResponse.json() as SiteContent);
+      setContent(normalizeContent(await contentResponse.json() as Partial<SiteContent>));
       setLoggedIn(true);
       setPassword("");
       setNotice({ kind: "success", text: "You are signed in." });
@@ -145,6 +159,7 @@ export default function AdminDashboard() {
     try {
       const formData = new FormData();
       formData.append("file", file);
+      formData.append("kind", "certificate");
       const response = await fetch("/api/admin/upload", { method: "POST", body: formData });
       const result = await response.json().catch(() => ({})) as { url?: string; message?: string };
       if (!response.ok || !result.url) throw new Error(result.message ?? "Image upload failed.");
@@ -155,6 +170,33 @@ export default function AdminDashboard() {
       setNotice({ kind: "success", text: "Image uploaded. Publish changes to update the portfolio." });
     } catch (error) {
       setNotice({ kind: "error", text: error instanceof Error ? error.message : "Image upload failed." });
+    } finally {
+      setUploadingId(null);
+    }
+  }
+
+  async function uploadPortfolioAsset(file: File, kind: "hero" | "resume") {
+    setUploadingId(kind);
+    setNotice({ kind: "info", text: kind === "hero" ? "Uploading TV wallpaper..." : "Uploading CV..." });
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("kind", kind);
+      const response = await fetch("/api/admin/upload", { method: "POST", body: formData });
+      const result = await response.json().catch(() => ({})) as { url?: string; message?: string };
+      if (!response.ok || !result.url) throw new Error(result.message ?? "Upload failed.");
+      setContent((current) => ({
+        ...current,
+        portfolio: {
+          heroImageUrl: current.portfolio?.heroImageUrl || "/profile.jpg",
+          cvUrl: current.portfolio?.cvUrl || "",
+          skills: current.portfolio?.skills || [],
+          [kind === "hero" ? "heroImageUrl" : "cvUrl"]: result.url,
+        },
+      }));
+      setNotice({ kind: "success", text: `${kind === "hero" ? "TV wallpaper" : "CV"} uploaded. Publish changes to use it.` });
+    } catch (error) {
+      setNotice({ kind: "error", text: error instanceof Error ? error.message : "Upload failed." });
     } finally {
       setUploadingId(null);
     }
@@ -183,6 +225,18 @@ export default function AdminDashboard() {
 
   function updateCertificate(id: string, patch: Partial<Certificate>) {
     setContent((current) => ({ ...current, certificates: current.certificates.map((item) => item.id === id ? { ...item, ...patch } : item) }));
+  }
+
+  function updatePortfolio(patch: Partial<PortfolioSettings>) {
+    setContent((current) => ({
+      ...current,
+      portfolio: {
+        heroImageUrl: current.portfolio?.heroImageUrl || "/profile.jpg",
+        cvUrl: current.portfolio?.cvUrl || "",
+        skills: current.portfolio?.skills || [],
+        ...patch,
+      },
+    }));
   }
 
   async function deleteMessage(message: AdminMessage) {
@@ -292,6 +346,21 @@ export default function AdminDashboard() {
               <p>Changes publish to the live portfolio after saving.</p>
             </div>
 
+            {tab === "tv" && <section className="admin-content-card admin-tv-setup" aria-label="Customize TV home screen">
+              <div className="admin-tv-setup-intro"><span className="admin-heading-icon"><MonitorPlay size={18} /></span><div><h2>TV home screen</h2><p>Choose the photo shown when the TV turns on, set your CV destination, and edit skills displayed on channel 02.</p></div></div>
+              <div className="admin-tv-settings-grid">
+                <div className="admin-tv-photo-preview"><img src={content.portfolio?.heroImageUrl || "/profile.jpg"} alt="Current TV home wallpaper preview" /><span>ON-SCREEN WALLPAPER</span></div>
+                <div className="admin-tv-form-fields">
+                  <Field label="Hero image URL" value={content.portfolio?.heroImageUrl || ""} onChange={(value) => updatePortfolio({ heroImageUrl: value })} placeholder="/profile.jpg or image URL" />
+                  <label className="admin-upload-field"><span><ImagePlus size={17} /> Replace TV wallpaper</span><small>{uploadingId === "hero" ? "Uploading..." : "JPG, PNG or WebP, up to 5 MB"}</small><input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploadingId === "hero"} onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadPortfolioAsset(file, "hero"); event.currentTarget.value = ""; }} /></label>
+                  <Field label="CV URL" value={content.portfolio?.cvUrl || ""} onChange={(value) => updatePortfolio({ cvUrl: value })} placeholder="/assets/resume/your-cv.pdf" />
+                  <label className="admin-upload-field"><span><FileText size={17} /> Upload CV PDF</span><small>{uploadingId === "resume" ? "Uploading..." : "PDF, up to 10 MB"}</small><input type="file" accept="application/pdf,.pdf" disabled={uploadingId === "resume"} onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadPortfolioAsset(file, "resume"); event.currentTarget.value = ""; }} /></label>
+                  <TextAreaField label="Skills for TV channel 02" value={(content.portfolio?.skills || []).join(", ")} onChange={(value) => updatePortfolio({ skills: value.split(",").map((skill) => skill.trim()).filter(Boolean) })} placeholder="TypeScript, React, Next.js..." rows={3} />
+                  <div className="admin-tv-preview-skills"><span>ON-SCREEN SKILLS</span><div>{(content.portfolio?.skills || []).filter(Boolean).map((skill) => <b key={skill}>{skill}</b>)}</div></div>
+                </div>
+              </div>
+            </section>}
+
             {tab === "experience" && <section className="admin-panel" aria-label="Manage experience">
               {content.experience.length === 0 && <EmptyState icon={<BriefcaseBusiness size={19} />} title="No experience added" detail="Add a role to begin building your work history." />}
               {content.experience.map((item, index) => <article key={item.id} className="admin-content-card admin-record-card">
@@ -396,6 +465,7 @@ function EmptyState({ icon, title, detail }: { icon: ReactNode; title: string; d
 }
 
 function tabDescription(tab: AdminTab) {
+  if (tab === "tv") return "Customize the TV wallpaper, CV destination, and skills channel.";
   if (tab === "experience") return "Shape the roles and projects that tell your professional story.";
   if (tab === "certificates") return "Keep credentials, images, and verification links together.";
   if (tab === "messages") return "Read and manage notes sent through your contact form.";
