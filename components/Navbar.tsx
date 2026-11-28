@@ -57,12 +57,12 @@ export default function Navbar() {
       <div className="absolute left-0 top-0 h-[2px] origin-left bg-habesha-gold" style={{ width: `${scrollProgress * 100}%` }} />
       <nav className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-5 px-4 sm:px-6">
         <a href="#top" onClick={closeMenu} className="group flex shrink-0 items-center gap-3" aria-label="Dagim Desalegn home">
-          <span className="relative grid h-10 w-10 place-items-center overflow-hidden rounded-xl border border-habesha-gold/55 bg-adwa-green shadow-tibeb">
+          <span className="relative grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-lg border border-habesha-gold/65 bg-adwa-green shadow-tibeb sm:h-10 sm:w-10 sm:rounded-xl">
             <Image src="/profile.jpg" alt="Dagim Desalegn" fill className="object-cover" sizes="40px" />
           </span>
-          <span className="hidden sm:block">
-            <span className="block font-heading text-sm font-bold tracking-tight text-white">Dagim Desalegn</span>
-            <span className="block text-[10px] uppercase tracking-[0.2em] text-white/75">Full-Stack Developer</span>
+          <span className="min-w-0 leading-tight">
+            <span className={`block whitespace-nowrap font-heading text-xs font-extrabold tracking-tight sm:text-sm ${scrolled ? "text-adwa-green" : "text-white"}`}>Dagim Desalegn</span>
+            <span className={`mt-0.5 block whitespace-nowrap text-[9px] font-bold uppercase tracking-[0.08em] sm:text-[10px] ${scrolled ? "text-adwa-green/80" : "text-white/90"}`}>Full-Stack Developer</span>
           </span>
         </a>
 
