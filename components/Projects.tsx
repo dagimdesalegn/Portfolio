@@ -25,7 +25,7 @@ function ProjectPreview({ project }: { project: GithubProject }) {
 export default function Projects({ projects }: { projects: GithubProject[] }) {
   return (
     <section id="projects" className="site-section site-section-projects relative overflow-hidden py-24 sm:py-28">
-      <div className="mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <div className="mx-auto mb-12 flex max-w-4xl flex-col items-center gap-4 px-5 text-center sm:px-7">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.24em] text-terracotta">Selected work</p>
           <h2 className="mt-2 font-heading text-3xl font-bold tracking-tight text-adwa-green sm:text-4xl">Projects</h2>
@@ -40,7 +40,7 @@ export default function Projects({ projects }: { projects: GithubProject[] }) {
       </div>
 
       {projects.length === 0 ? (
-        <div className="tibeb-grid rounded-[2rem] border border-habesha-gold/30 bg-white/55 p-8 text-center shadow-tibeb">
+        <div className="tibeb-grid mx-auto max-w-3xl rounded-xl border border-habesha-gold/30 bg-white/55 p-8 text-center shadow-tibeb">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-adwa-green text-habesha-gold">
             <Github size={23} />
           </div>
@@ -50,7 +50,7 @@ export default function Projects({ projects }: { projects: GithubProject[] }) {
           </p>
         </div>
       ) : (
-        <div className="mx-auto grid max-w-7xl auto-rows-[minmax(250px,auto)] grid-cols-1 gap-5 px-5 md:grid-cols-2 lg:grid-cols-3 sm:px-7">
+        <div className="mx-auto grid max-w-6xl auto-rows-[minmax(250px,auto)] grid-cols-1 gap-5 px-5 md:grid-cols-2 lg:grid-cols-3 sm:px-7">
           {projects.map((project, index) => (
             <article key={project.id} className={`${index % 5 === 0 ? "md:col-span-2" : ""} project-card group relative flex min-h-[280px] flex-col overflow-hidden rounded-[2rem] border border-habesha-gold/30 bg-white/80 p-4 shadow-tibeb backdrop-blur transition duration-300 hover:-translate-y-1.5 hover:border-terracotta/50 hover:shadow-[0_24px_70px_rgba(30,58,50,.14)] sm:p-5`}>
               <div className="relative aspect-[16/9] overflow-hidden rounded-[1.35rem] border border-habesha-gold/20 bg-white">

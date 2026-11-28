@@ -28,19 +28,19 @@ function CertificatePreview({ item }: { item: Certificate }) {
 export default function Certificates({ items }: { items: Certificate[] }) {
   return (
     <section id="certificates" className="site-section site-section-certificates relative overflow-hidden py-20 sm:py-28">
-      <div className="mb-10 max-w-2xl">
+      <div className="mx-auto mb-10 max-w-3xl px-5 text-center sm:px-7">
         <p className="text-xs font-black uppercase tracking-[0.24em] text-terracotta">Credentials</p>
         <h2 className="mt-2 font-heading text-3xl font-bold tracking-tight text-adwa-green sm:text-4xl">Certifications & awards</h2>
         <p className="mt-3 text-sm leading-7 text-foreground/55">Credentials, learning milestones, and achievements.</p>
       </div>
       {items.length === 0 ? (
-        <div className="tibeb-grid rounded-[2rem] border border-habesha-gold/30 bg-white/60 p-8 text-center shadow-tibeb">
+        <div className="tibeb-grid mx-auto max-w-3xl rounded-xl border border-habesha-gold/30 bg-white/60 p-8 text-center shadow-tibeb">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-adwa-green text-habesha-gold"><Award size={22}/></div>
           <h3 className="mt-5 font-heading text-xl font-bold text-adwa-green">Certifications will appear here</h3>
           <p className="mx-auto mt-2 max-w-lg text-sm leading-7 text-foreground/50">Add certificates from the private admin panel.</p>
         </div>
       ) : (
-        <div className="mx-auto grid max-w-7xl gap-5 px-5 sm:grid-cols-2 lg:grid-cols-3 sm:px-7">
+        <div className="mx-auto grid max-w-6xl gap-5 px-5 sm:grid-cols-2 lg:grid-cols-3 sm:px-7">
           {items.map(item => (
             <article key={item.id} className="certificate-card group overflow-hidden rounded-[2rem] border border-habesha-gold/30 bg-white/85 shadow-tibeb backdrop-blur">
               <a href={item.credentialUrl || item.imageUrl || "#"} target="_blank" rel="noreferrer" className="block">

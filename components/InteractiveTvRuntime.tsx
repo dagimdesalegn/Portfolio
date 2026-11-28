@@ -1,12 +1,12 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useRef, useState, type ElementRef, type MutableRefObject } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, type ElementRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { AdaptiveDpr, ContactShadows, Environment, OrbitControls, RoundedBox, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import type { Certificate, Experience, PortfolioSettings } from "@/lib/content";
 import type { GithubProject } from "@/lib/github";
-import { ArrowRight, ChevronLeft, ChevronRight, Expand, LampDesk, Minus, Power, Plus, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 
 type TvChannel = "about" | "skills" | "projects" | "experience" | "certificates" | "contact";
 type ModelAvailability = { room: boolean };
@@ -680,125 +680,14 @@ function ResponsiveCamera() {
   return null;
 }
 
-function ScrollChoreography({
-  stageRef,
-  remoteRef,
-  sceneRef,
-  controlsRef,
-}: {
-  stageRef: MutableRefObject<HTMLDivElement | null>;
-  remoteRef: MutableRefObject<HTMLElement | null>;
-  sceneRef: MutableRefObject<THREE.Group | null>;
-  controlsRef: MutableRefObject<OrbitControlsInstance | null>;
-}) {
-  const { camera, gl, invalidate } = useThree();
-  const scrollY = useRef(0);
-  const stops = useRef<CameraStop[]>([]);
-  const visible = useRef(false);
-  const reducedMotion = useRef(false);
-  const desiredPosition = useRef(new THREE.Vector3());
-  const desiredTarget = useRef(new THREE.Vector3());
-
-  useEffect(() => {
-    const refreshStops = () => {
-      stops.current = cameraChapters.flatMap((chapter) => {
-        const element = document.getElementById(chapter.id);
-        if (!element) return [];
-        return [{
-          id: chapter.id,
-          at: Math.max(0, window.scrollY + element.getBoundingClientRect().top),
-          position: new THREE.Vector3(...chapter.position),
-          target: new THREE.Vector3(...chapter.target),
-        }];
-      });
-    };
-    const updateScroll = () => {
-      scrollY.current = window.scrollY;
-      invalidate();
-    };
-    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    reducedMotion.current = motionPreference.matches;
-    const updateMotionPreference = (event: MediaQueryListEvent) => {
-      reducedMotion.current = event.matches;
-      invalidate();
-    };
-    const stage = stageRef.current;
-    const story = stage?.parentElement ?? null;
-    const observer = typeof IntersectionObserver === "undefined"
-      ? null
-      : new IntersectionObserver(([entry]) => {
-          visible.current = entry.isIntersecting;
-          if (visible.current) invalidate();
-        });
-    if (observer && stage) observer.observe(stage);
-    else visible.current = true;
-
-    refreshStops();
-    updateScroll();
-    window.addEventListener("scroll", updateScroll, { passive: true });
-    window.addEventListener("resize", refreshStops, { passive: true });
-    motionPreference.addEventListener("change", updateMotionPreference);
-    const resizeObserver = story && typeof ResizeObserver !== "undefined"
-      ? new ResizeObserver(refreshStops)
-      : null;
-    if (resizeObserver && story) resizeObserver.observe(story);
-
-    return () => {
-      window.removeEventListener("scroll", updateScroll);
-      window.removeEventListener("resize", refreshStops);
-      motionPreference.removeEventListener("change", updateMotionPreference);
-      observer?.disconnect();
-      resizeObserver?.disconnect();
-    };
-  }, [invalidate, stageRef]);
-
-  useFrame((state, delta) => {
-    if (!visible.current) return;
-    const currentStops = stops.current;
-    if (!currentStops.length) return;
-    const currentScroll = reducedMotion.current ? currentStops[0].at : scrollY.current;
-    let nextIndex = currentStops.findIndex((stop, index) => index < currentStops.length - 1 && currentScroll < currentStops[index + 1].at);
-    if (nextIndex < 0) nextIndex = currentStops.length - 1;
-    const from = currentStops[nextIndex];
-    const to = currentStops[Math.min(nextIndex + 1, currentStops.length - 1)];
-    const distance = Math.max(1, to.at - from.at);
-    const progress = THREE.MathUtils.clamp((currentScroll - from.at) / distance, 0, 1);
-    desiredPosition.current.copy(from.position).lerp(to.position, progress);
-    desiredTarget.current.copy(from.target).lerp(to.target, progress);
-    const damping = 1 - Math.exp(-5.2 * Math.min(delta, 0.05));
-    camera.position.lerp(desiredPosition.current, damping);
-    controlsRef.current?.target.lerp(desiredTarget.current, damping);
-    controlsRef.current?.update();
-
-    const totalDistance = Math.max(1, currentStops[currentStops.length - 1].at - currentStops[0].at);
-    const journey = THREE.MathUtils.clamp((currentScroll - currentStops[0].at) / totalDistance, 0, 1);
-    if (sceneRef.current) {
-      sceneRef.current.rotation.y += (Math.sin(journey * Math.PI) * 0.045 - sceneRef.current.rotation.y) * damping;
-      sceneRef.current.rotation.x += (Math.sin(journey * Math.PI * 2) * 0.015 - sceneRef.current.rotation.x) * damping;
-    }
-    const heroEnd = Math.max(1, currentStops.find((stop) => stop.id === "about")?.at ?? window.innerHeight);
-    if (remoteRef.current) {
-      remoteRef.current.style.opacity = String(THREE.MathUtils.clamp(1 - scrollY.current / heroEnd, 0, 1));
-      remoteRef.current.style.pointerEvents = scrollY.current >= heroEnd ? "none" : "auto";
-    }
-    state.invalidate();
-  });
-
-  return null;
-}
-
 function SceneContent({
   screen,
   models,
   lampEnabled,
-  stageRef,
-  remoteRef,
 }: {
   screen: ScreenProps;
   models: ModelAvailability;
   lampEnabled: boolean;
-  stageRef: MutableRefObject<HTMLDivElement | null>;
-  remoteRef: MutableRefObject<HTMLElement | null>;
 }) {
   const { size } = useThree();
   const portraitViewport = size.width < 620 || size.width < size.height;
@@ -807,7 +696,6 @@ function SceneContent({
   return (
     <>
       <ResponsiveCamera />
-      <ScrollChoreography stageRef={stageRef} remoteRef={remoteRef} sceneRef={sceneRef} controlsRef={controlsRef} />
       <RoomLighting lampEnabled={lampEnabled} />
       <group ref={sceneRef} position={portraitViewport ? [-0.7, 0, 0] : [0, 0, 0]}>
         <RoomArchitecture hasModel={models.room} />
@@ -821,105 +709,17 @@ function SceneContent({
   );
 }
 
-function ProjectImage({ project }: { project: GithubProject }) {
-  const [source, setSource] = useState(project.screenshot_url);
-  const [failed, setFailed] = useState(false);
-  if (failed) return <div className="tv-reader-image-empty" aria-label={`${project.name} preview unavailable`}>{project.language || "PROJECT"}</div>;
-  return <img className="tv-reader-project-image" src={source} alt={`${project.name} live preview`} loading="lazy" onError={() => {
-    if (source !== project.fallback_screenshot_url) setSource(project.fallback_screenshot_url);
-    else setFailed(true);
-  }} />;
-}
-
-function ChannelContent({ data, channel }: { data: TvPortfolioData; channel: TvChannel }) {
-  if (channel === "about") {
-    return (
-      <div className="tv-fullscreen-about">
-        <div><p className="tv-reader-kicker">{data.about.eyebrow}</p><h2>{data.about.title}</h2>{data.about.body.split(/\r?\n\s*\r?\n/).filter(Boolean).map((paragraph, index) => <p key={index}>{paragraph}</p>)}{data.portfolio?.cvUrl && <a className="tv-reader-cv" href={data.portfolio.cvUrl} target="_blank" rel="noreferrer" download>Open CV <ArrowRight size={16} /></a>}</div>
-        <img src={data.portfolio?.heroImageUrl || "/profile.jpg"} alt="Dagim Desalegn" />
-      </div>
-    );
-  }
-  if (channel === "skills") {
-    const skills = getSkills(data);
-    return <><p className="tv-reader-intro">Technologies and tools gathered from published projects and experience.</p>{skills.length ? <ul className="tv-reader-skills">{skills.map((skill) => <li key={skill}>{skill}</li>)}</ul> : <p>No skills are published yet.</p>}</>;
-  }
-  if (channel === "projects") {
-    return data.projects.length ? <div className="tv-reader-records tv-reader-projects">{data.projects.map((project) => <article key={project.id}><ProjectImage project={project} /><div><p className="tv-reader-kicker">{project.language || "Project"}</p><h2>{project.name}</h2><p>{project.description || project.topics.join(" / ")}</p><a href={project.production_url || project.html_url} target="_blank" rel="noreferrer">Open project <ArrowRight size={16} /></a></div></article>)}</div> : <p>No featured projects are published yet.</p>;
-  }
-  if (channel === "experience") {
-    return data.experience.length ? <div className="tv-reader-records">{data.experience.map((item) => <article key={item.id}><div><p className="tv-reader-kicker">{item.company} / {item.period}</p><h2>{item.role}</h2><p>{item.description}</p>{item.technologies?.length ? <p className="tv-reader-meta">{item.technologies.join(" · ")}</p> : null}</div></article>)}</div> : <p>No experience is published yet.</p>;
-  }
-  if (channel === "certificates") {
-    return data.certificates.length ? <div className="tv-reader-records tv-reader-certificates">{data.certificates.map((item) => <article key={item.id}>{item.imageUrl ? <img className="tv-reader-certificate-image" src={item.imageUrl} alt={`${item.title} certificate`} loading="lazy" /> : null}<div><p className="tv-reader-kicker">{item.issuer}{item.date ? ` / ${item.date}` : ""}</p><h2>{item.title}</h2><p>{item.description || item.credentialId}</p>{item.credentialUrl ? <a href={item.credentialUrl} target="_blank" rel="noreferrer">Verify <ArrowRight size={16} /></a> : null}</div></article>)}</div> : <p>No certificates are published yet.</p>;
-  }
-  return <div className="tv-reader-socials">{socialLinks.map((item) => <a key={item.label} href={`https://${item.href}`} target="_blank" rel="noreferrer">{item.label}<span>{item.href}</span><ArrowRight size={16} /></a>)}</div>;
-}
-
-function FullScreenReader({ data, channel, onClose }: { data: TvPortfolioData; channel: TvChannel; onClose: () => void }) {
-  useEffect(() => {
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [onClose]);
-  return (
-    <div className="tv-reader-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <section className="tv-reader-dialog" role="dialog" aria-modal="true" aria-labelledby="tv-reader-title">
-        <header className="tv-reader-header"><div><span className="tv-reader-kicker">DAGIM DESALEGN / TELEVISION</span><h1 id="tv-reader-title">{channels.find((item) => item.id === channel)?.label}</h1></div><button type="button" className="tv-reader-close" onClick={onClose} aria-label="Close fullscreen content"><X size={21} /></button></header>
-        <div className="tv-reader-content"><ChannelContent data={data} channel={channel} /></div>
-      </section>
-    </div>
-  );
-}
-
-function TvRemotePanel({ channel, powered, volume, muted, lampEnabled, onAction, remoteRef }: { channel: TvChannel; powered: boolean; volume: number; muted: boolean; lampEnabled: boolean; onAction: (action: string, channel?: TvChannel) => void; remoteRef: MutableRefObject<HTMLElement | null> }) {
-  return (
-    <aside ref={remoteRef} className="tv-control-remote" aria-label="Television remote control">
-      <div className="tv-control-heading"><span className={`tv-control-power-light ${powered ? "is-on" : ""}`} /><span>REMOTE / 6 CHANNELS</span></div>
-      <button type="button" className={`tv-control-power ${powered ? "is-on" : ""}`} onClick={() => onAction("power")} aria-pressed={powered}><Power size={18} /><span>{powered ? "Power off" : "Power on"}</span></button>
-      <div className="tv-control-channel-grid" role="group" aria-label="Portfolio channels">
-        {channels.map((item) => <button key={item.id} type="button" data-channel={item.id} className={`tv-control-channel ${channel === item.id ? "is-selected" : ""}`} onClick={() => onAction("channel", item.id)} aria-pressed={channel === item.id}><span>{item.number}</span><b>{item.label}</b></button>)}
-      </div>
-      <div className="tv-control-transport">
-        <button type="button" onClick={() => onAction("previousPage")} aria-label="Previous screen page"><ChevronLeft size={17} /></button>
-        <button type="button" onClick={() => onAction("nextPage")} aria-label="Next screen page"><ChevronRight size={17} /></button>
-        <button type="button" onClick={() => onAction("volumeDown")} aria-label="Volume down"><Minus size={16} /></button>
-        <button type="button" onClick={() => onAction("volumeUp")} aria-label="Volume up"><Plus size={16} /></button>
-      </div>
-      <div className="tv-control-volume"><span>{muted ? "MUTED" : "VOLUME"}</span><div><i style={{ width: `${muted ? 0 : volume}%` }} /></div><button type="button" onClick={() => onAction("mute")} aria-label={muted ? "Unmute" : "Mute"}>{muted ? <VolumeX size={16} /> : <Volume2 size={16} />}</button></div>
-      <button type="button" className="tv-control-fullscreen" onClick={() => onAction("fullscreen")}><Expand size={16} /><span>Read full screen</span></button>
-      <button type="button" className={`tv-control-lamp ${lampEnabled ? "is-on" : ""}`} onClick={() => onAction("lamp")} aria-pressed={lampEnabled}><LampDesk size={16} /><span>Room light</span></button>
-    </aside>
-  );
-}
-
 export default function InteractiveTvRuntime({ about, experience, certificates, projects, portfolio }: TvPortfolioData) {
   const models = useModelAvailability();
-  const [channel, setChannel] = useState<TvChannel>("about");
-  const [page, setPage] = useState(0);
-  const [powered, setPowered] = useState(true);
-  const [volume, setVolume] = useState(34);
-  const [muted, setMuted] = useState(false);
-  const [volumeVisible, setVolumeVisible] = useState(false);
-  const [lampEnabled, setLampEnabled] = useState(true);
-  const [screenExpanded, setScreenExpanded] = useState(false);
-  const volumeTimer = useRef<number | null>(null);
-  const audioContext = useRef<AudioContext | null>(null);
+  const channel: TvChannel = "about";
+  const page = 0;
+  const powered = true;
+  const volume = 34;
+  const muted = false;
+  const volumeVisible = false;
+  const lampEnabled = true;
   const data = useMemo(() => ({ about, experience, certificates, projects, portfolio }), [about, experience, certificates, projects, portfolio]);
   const stageRef = useRef<HTMLDivElement>(null);
-  const remoteRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    return () => {
-      if (volumeTimer.current) window.clearTimeout(volumeTimer.current);
-      void audioContext.current?.close();
-    };
-  }, []);
 
   useEffect(() => {
     const story = stageRef.current?.parentElement;
@@ -963,49 +763,17 @@ export default function InteractiveTvRuntime({ about, experience, certificates, 
   }, []);
 
   const totalPages = pageCount(data, channel);
-  const showVolume = () => {
-    setVolumeVisible(true);
-    if (volumeTimer.current) window.clearTimeout(volumeTimer.current);
-    volumeTimer.current = window.setTimeout(() => setVolumeVisible(false), 2200);
-  };
-  const changeChannel = (next: TvChannel) => {
-    setChannel(next);
-    setPage(0);
-  };
-  const changePage = (amount: number) => setPage((current) => (current + amount + totalPages) % totalPages);
-  const onRemoteAction = (action: string, requestedChannel?: TvChannel) => {
-    if (action === "power") {
-      playPowerChime(audioContext, !powered);
-      if (!powered) {
-        setChannel("about");
-        setPage(0);
-      }
-      setPowered(!powered);
-    }
-    if (action === "channel" && requestedChannel) changeChannel(requestedChannel);
-    if (action === "next") changeChannel(channels[(channels.findIndex((item) => item.id === channel) + 1) % channels.length].id);
-    if (action === "previous") changeChannel(channels[(channels.findIndex((item) => item.id === channel) + channels.length - 1) % channels.length].id);
-    if (action === "previousPage") changePage(-1);
-    if (action === "nextPage") changePage(1);
-    if (action === "fullscreen") setScreenExpanded(true);
-    if (action === "volumeUp") { setVolume((current) => Math.min(100, current + 5)); setMuted(false); showVolume(); }
-    if (action === "volumeDown") { setVolume((current) => Math.max(0, current - 5)); showVolume(); }
-    if (action === "mute") { setMuted((current) => !current); showVolume(); }
-    if (action === "lamp") setLampEnabled((current) => !current);
-  };
   const screen: ScreenProps = { data, channel, page, powered, volume, muted, volumeVisible };
 
   return (
-    <div ref={stageRef} className={`smart-tv-stage ${screenExpanded ? "tv-reader-open" : ""}`}>
-        <Canvas shadows frameloop="demand" camera={{ position: [0, 1.4, 4.2], fov: 45 }} dpr={[1, 1.4]} gl={{ antialias: true, powerPreference: "high-performance" }}>
-          <SceneContent screen={screen} models={models} lampEnabled={lampEnabled} stageRef={stageRef} remoteRef={remoteRef} />
-        </Canvas>
-        <TvRemotePanel channel={channel} powered={powered} volume={volume} muted={muted} lampEnabled={lampEnabled} onAction={onRemoteAction} remoteRef={remoteRef} />
-        <a className="tv-scroll-cue" href="#about"><span>SCROLL TO EXPLORE</span><ArrowRight size={14} /></a>
-        {screenExpanded && <FullScreenReader data={data} channel={channel} onClose={() => setScreenExpanded(false)} />}
-        <nav className="tv-a11y-controls" aria-label="TV remote keyboard controls">
-          {channels.map((item) => <button key={item.id} type="button" onClick={() => changeChannel(item.id)}>{item.label}</button>)}
-        </nav>
+    <div ref={stageRef} className="smart-tv-stage">
+      <Canvas shadows frameloop="demand" camera={{ position: [0, 1.4, 4.2], fov: 45 }} dpr={[1, 1.4]} gl={{ antialias: true, powerPreference: "high-performance" }}>
+        <SceneContent screen={screen} models={models} lampEnabled={lampEnabled} />
+      </Canvas>
+      <a className="tv-scroll-cue" href="#about" aria-label="Scroll to About section">
+        <span>Explore portfolio</span>
+        <span className="tv-scroll-cue-icon" aria-hidden="true"><ArrowDown size={16} /></span>
+      </a>
     </div>
   );
 }

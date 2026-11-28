@@ -11,30 +11,26 @@ export default function About({
 
   return (
     <section id="about" className="site-section site-section-about relative overflow-hidden py-20 sm:py-24">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="grid gap-6 lg:grid-cols-[0.78fr_1.22fr] lg:gap-8">
-          <div>
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-adwa-green/20 bg-white px-4 py-2 text-sm font-medium text-adwa-green">
-              <Sparkles className="h-4 w-4" />
-              {content.eyebrow}
-            </div>
+      <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
+        <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-adwa-green/20 bg-white px-4 py-2 text-sm font-medium text-adwa-green">
+          <Sparkles className="h-4 w-4" />
+          {content.eyebrow}
+        </div>
 
-            <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              {content.title}
-            </h2>
+        <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+          {content.title}
+        </h2>
+
+        <div className="about-card about-reveal mt-8 rounded-xl border border-habesha-gold/25 bg-white/80 p-6 text-left shadow-tibeb backdrop-blur sm:p-8 lg:p-10">
+          <div className="space-y-5 text-base leading-8 text-black/70">
+            {paragraphs.map((paragraph, index) => (
+              <p key={index}>{paragraph}</p>
+            ))}
           </div>
 
-          <div className="about-card about-reveal rounded-[2rem] border border-habesha-gold/25 bg-white/80 p-6 shadow-tibeb backdrop-blur sm:p-8 lg:p-10">
-            <div className="space-y-5 text-base leading-8 text-black/70">
-              {paragraphs.map((paragraph, index) => (
-                <p key={index}>{paragraph}</p>
-              ))}
-            </div>
-
-            <div className="mt-8 flex items-center gap-2 text-sm font-semibold text-adwa-green">
-              <span>More about me</span>
-              <ArrowUpRight className="h-4 w-4" />
-            </div>
+          <div className="mt-8 flex items-center gap-2 text-sm font-semibold text-adwa-green">
+            <span>More about me</span>
+            <ArrowUpRight className="h-4 w-4" />
           </div>
         </div>
       </div>

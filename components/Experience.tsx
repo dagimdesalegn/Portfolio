@@ -4,24 +4,22 @@ import type { Experience as ExperienceItem } from "@/lib/content";
 export default function Experience({ items }: { items: ExperienceItem[] }) {
   return (
     <section id="experience" className="site-section site-section-experience relative overflow-hidden py-20 sm:py-28">
-      <div className="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-        <div className="max-w-2xl">
+      <div className="mx-auto mb-10 max-w-3xl px-5 text-center sm:px-7">
+        <div>
           <p className="text-xs font-black uppercase tracking-[0.24em] text-terracotta">Experience</p>
           <h2 className="mt-2 font-heading text-3xl font-bold tracking-tight text-adwa-green sm:text-4xl">Professional experience</h2>
           <p className="mt-3 text-sm leading-7 text-foreground/55">Roles, responsibilities, and work that shaped my journey.</p>
         </div>
-        {items.length > 0 && <div className="hidden h-px w-24 bg-habesha-gold/50 sm:block" />}
       </div>
 
       {items.length === 0 ? (
-        <div className="tibeb-grid rounded-[2rem] border border-habesha-gold/30 bg-white/60 p-8 text-center shadow-tibeb">
+        <div className="tibeb-grid mx-auto max-w-3xl rounded-xl border border-habesha-gold/30 bg-white/60 p-8 text-center shadow-tibeb">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-adwa-green text-habesha-gold"><BriefcaseBusiness size={22}/></div>
           <h3 className="mt-5 font-heading text-xl font-bold text-adwa-green">Experience will appear here</h3>
           <p className="mx-auto mt-2 max-w-lg text-sm leading-7 text-foreground/50">Use the private admin panel to add your experience entries.</p>
         </div>
       ) : (
-        <div className="relative mx-auto grid max-w-7xl gap-5 px-5 lg:grid-cols-2 sm:px-7">
-          <div className="experience-line pointer-events-none absolute left-6 top-0 hidden h-full w-px bg-gradient-to-b from-habesha-gold/0 via-habesha-gold/45 to-habesha-gold/0 lg:block" />
+        <div className="relative mx-auto grid max-w-6xl gap-5 px-5 lg:grid-cols-2 sm:px-7">
           {items.map((item, index) => (
             <article key={item.id} className="experience-card card-lift group relative rounded-[2rem] border border-habesha-gold/30 bg-white/80 p-1 shadow-tibeb backdrop-blur" style={{ animationDelay: `${index * 90}ms` }}>
               <div className="tibeb-grid h-full rounded-[1.75rem] bg-background/90 p-6 sm:p-8">
