@@ -8,33 +8,33 @@ const socials = [
   { label: "X", href: "https://x.com/dagim__desalegn/", icon: Twitter },
   { label: "Instagram", href: "https://www.instagram.com/dagiiyo/", icon: Instagram },
 ];
-
-const navigation = [
-  ["Home", "#top"],
-  ["About", "#about"],
-  ["Projects", "#projects"],
-  ["Experience", "#experience"],
-  ["Certificates", "#certificates"],
-  ["Contact", "#contact"],
-];
+const navigation = [["Home", "#top"], ["About", "#about"], ["Projects", "#projects"], ["Experience", "#experience"], ["Certificates", "#certificates"], ["Contact", "#contact"]];
 
 export default function Footer() {
   return (
-    <footer className="site-footer">
+    <footer className="site-footer site-footer-clean">
       <div className="site-footer-inner">
-        <a href="#top" className="site-footer-brand">
-          <span className="site-footer-brand-image"><Image src="/profile.jpg" alt="" fill sizes="36px" /></span>
-          <span><strong className="site-footer-brand-name">Dagim Desalegn</strong><small className="site-footer-brand-role">Full-Stack Developer</small></span>
-        </a>
-        <nav className="site-footer-nav" aria-label="Footer navigation">
-          {navigation.map(([label, href]) => <a key={href} href={href}>{label}</a>)}
-        </nav>
-        <div className="site-footer-socials" aria-label="Social links">
-          {socials.map(({ label, href, icon: Icon }) => (
-            <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label}><Icon size={15} /></a>
-          ))}
+        <div className="footer-main-row">
+          <a href="#top" className="site-footer-brand">
+            <span className="site-footer-brand-image"><Image src="/profile.jpg" alt="Dagim Desalegn" fill sizes="44px" /></span>
+            <span><strong className="site-footer-brand-name">Dagim Desalegn</strong><small className="site-footer-brand-role">Full-Stack Developer</small></span>
+          </a>
+          <p className="footer-tagline">Building thoughtful, reliable digital experiences with modern technology.</p>
         </div>
-        <p className="site-footer-copy">© {new Date().getFullYear()} Dagim Desalegn</p>
+        <div className="footer-links-row">
+          <nav className="footer-link-group" aria-label="Footer navigation">
+            <h3>Navigate</h3>
+            {navigation.map(([label, href]) => <a key={href} href={href}>{label}</a>)}
+          </nav>
+          <div className="footer-link-group">
+            <h3>Connect</h3>
+            {socials.map(({ label, href, icon: Icon }) => <a key={label} href={href} target="_blank" rel="noreferrer"><Icon size={15} />{label}</a>)}
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <p>© {new Date().getFullYear()} Dagim Desalegn</p>
+          <a href="#top">Back to top ↑</a>
+        </div>
       </div>
     </footer>
   );
