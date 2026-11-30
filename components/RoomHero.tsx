@@ -10,7 +10,7 @@ import type { GithubProject } from "@/lib/github";
 const RoomScene = dynamic(() => import("@/components/RoomScene"), { ssr: false });
 
 const channels = [
-  { name: "About", number: "01", href: portfolio?.cvUrl || "/assets/certificates/cv.pdf", focus: "chair" },
+  { name: "About", number: "01", href: "/assets/certificates/cv.pdf", focus: "chair" },
   { name: "Skills", number: "02", href: "https://github.com/dagimdesalegn", focus: "tv" },
   { name: "Projects", number: "03", href: "https://github.com/dagimdesalegn?tab=repositories", focus: "tv" },
   { name: "Experience", number: "04", href: "https://www.linkedin.com/in/dagimdesu/", focus: "dish" },
