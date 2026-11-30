@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/admin-auth";
-import { putRepoFile, rawUrl } from "@/lib/github-admin";
+import { deleteRepoFile, getRepoFile, putRepoFile, rawUrl } from "@/lib/github-admin";
 
 export const runtime = "nodejs";
 
@@ -27,11 +27,62 @@ export async function POST(request: Request) {
 
   const safeName = file.name.toLowerCase().replace(/[^a-z0-9._-]+/g, "-") || (isResume ? "resume.pdf" : "image");
   const directory = kind === "hero" ? "profile" : kind === "resume" ? "resume" : "certificates";
-  const path = `public/assets/${directory}/${Date.now()}-${safeName}`;
+  const extension = isResume ? "pdf" : (file.type.split("/")[1] || "jpg").replace("jpeg", "jpg");
+  const path = kind === "hero"
+    ? `public/assets/profile/hero.${extension}`
+    : kind === "resume"
+      ? "public/assets/resume/cv.pdf"
+      : `public/assets/certificates/${Date.now()}-${safeName}`;
 
   try {
-    await putRepoFile(path, Buffer.from(await file.arrayBuffer()), `admin: upload ${kind} asset ${safeName}`);
-    return NextResponse.json({ ok: true, url: rawUrl(path) });
+    const bytes = Buffer.from(await file.arrayBuffer());
+    let existingSha: string | undefined;
+    try {
+      const existing = await getRepoFile(path);
+      existingSha = existing.sha;
+    } catch {
+      existingSha = undefined;
+    }
+    await putRepoFile(path, bytes, `admin: replace ${kind} asset ${safeName}`, existingSha);
+
+    if (kind === "certificate") {
+      return NextResponse.json({ ok: true, url: `${rawUrl(path)}?v=${Date.now()}` });
+    }
+
+    // Keep the public content document in sync with the upload itself. This
+    // makes hero/CV changes live even if the admin UI is refreshed before Save.
+    const contentFile = await getRepoFile("data/site-content.json");
+    const current = JSON.parse(Buffer.from(contentFile.content, "base64").toString("utf8"));
+    const oldUrl = current?.portfolio?.[kind === "hero" ? "heroImageUrl" : "cvUrl"] as string | undefined;
+    const publicUrl = `${rawUrl(path)}?v=${Date.now()}`;
+    current.portfolio = {
+      ...(current.portfolio ?? {}),
+      heroImageUrl: current.portfolio?.heroImageUrl ?? "/profile.jpg",
+      cvUrl: current.portfolio?.cvUrl ?? "/assets/certificates/cv.pdf",
+      skills: current.portfolio?.skills ?? [],
+      [kind === "hero" ? "heroImageUrl" : "cvUrl"]: publicUrl,
+    };
+    await putRepoFile("data/site-content.json", JSON.stringify(current, null, 2) + "\n", `admin: publish ${kind} asset`, contentFile.sha);
+
+    // Remove the previous timestamped asset when it belongs to this repo.
+    // The fixed replacement path above prevents future accumulation.
+    if (oldUrl) {
+      try {
+        const marker = `/dagimdesalegn/Portfolio/main/`;
+        const index = oldUrl.indexOf(marker);
+        if (index >= 0) {
+          const oldPath = oldUrl.slice(index + marker.length).split("?")[0];
+          if (oldPath && oldPath !== path) {
+            const oldFile = await getRepoFile(oldPath);
+            await deleteRepoFile(oldPath, `admin: remove previous ${kind} asset`, oldFile.sha);
+          }
+        }
+      } catch {
+        // Cleanup is best-effort; the new asset and content are already live.
+      }
+    }
+
+    return NextResponse.json({ ok: true, url: publicUrl, content: current });
   } catch (error) {
     return NextResponse.json({ message: error instanceof Error ? error.message : "Upload failed." }, { status: 500 });
   }

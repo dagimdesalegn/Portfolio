@@ -8,7 +8,7 @@ const socials = [
   { label: "Instagram", href: "https://www.instagram.com/dagiiyo/", icon: Instagram },
 ];
 
-export default function Hero() {
+export default function Hero({ heroImageUrl = "/profile.jpg", cvUrl = "/assets/certificates/cv.pdf" }: { heroImageUrl?: string; cvUrl?: string }) {
   return (
     <section id="top" className="relative overflow-hidden bg-adwa-green text-white">
       <div className="absolute inset-0 tibeb-grid-dark opacity-40" />
@@ -28,7 +28,7 @@ export default function Hero() {
 
           <div className="mt-8 flex flex-col items-start gap-4">
             <a
-  href="/assets/certificates/cv.pdf"
+  href={cvUrl}
   download="cv.pdf"
   className="inline-flex w-fit items-center justify-center gap-2 rounded-xl border border-habesha-gold/70 bg-habesha-gold px-5 py-3 text-sm font-bold text-foreground shadow-lg transition hover:-translate-y-0.5 hover:bg-white"
 >
@@ -48,7 +48,7 @@ export default function Hero() {
           <div className="absolute -inset-5 rounded-[2rem] border border-habesha-gold/25" />
           <div className="absolute -inset-2 rounded-[1.7rem] border border-terracotta/40" />
           <div className="relative aspect-[4/5] overflow-hidden rounded-[1.45rem] border border-habesha-gold/50 bg-white/10 shadow-2xl">
-            <Image src="/profile.jpg" alt="Dagim Desalegn" fill priority className="object-cover" sizes="(max-width: 1024px) 360px, 420px" />
+            <Image src={heroImageUrl} alt="Dagim Desalegn" fill priority className="object-cover" sizes="(max-width: 1024px) 360px, 420px" />
           </div>
         </div>
       </div>

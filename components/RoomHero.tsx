@@ -10,7 +10,7 @@ import type { GithubProject } from "@/lib/github";
 const RoomScene = dynamic(() => import("@/components/RoomScene"), { ssr: false });
 
 const channels = [
-  { name: "About", number: "01", href: "/assets/certificates/cv.pdf", focus: "chair" },
+  { name: "About", number: "01", href: portfolio?.cvUrl || "/assets/certificates/cv.pdf", focus: "chair" },
   { name: "Skills", number: "02", href: "https://github.com/dagimdesalegn", focus: "tv" },
   { name: "Projects", number: "03", href: "https://github.com/dagimdesalegn?tab=repositories", focus: "tv" },
   { name: "Experience", number: "04", href: "https://www.linkedin.com/in/dagimdesu/", focus: "dish" },
@@ -20,6 +20,7 @@ const channels = [
 
 type ChannelName = (typeof channels)[number]["name"];
 type RoomHeroProps = {
+  portfolio?: { heroImageUrl?: string; cvUrl?: string };
   about: { eyebrow: string; title: string; body: string };
   experience: Experience[];
   certificates: Certificate[];
@@ -60,7 +61,7 @@ function playTone(contextRef: { current: AudioContext | null }, kind: "click" | 
   oscillator.stop(now + (kind === "servo" ? 0.46 : 0.06));
 }
 
-export default function RoomHero({ about, experience, certificates, projects }: RoomHeroProps) {
+export default function RoomHero({ about, experience, certificates, projects, portfolio }: RoomHeroProps) {
   const [channel, setChannel] = useState<ChannelName>("About");
   const [hoveredChannel, setHoveredChannel] = useState<ChannelName | null>(null);
   const [mode, setMode] = useState<"night" | "day">("night");
@@ -180,9 +181,11 @@ export default function RoomHero({ about, experience, certificates, projects }: 
         : channel === "Skills" || channel === "Projects"
           ? "Explore on GitHub"
           : "View resume";
-  const screenHref = channel === "Certificates"
-    ? certificates.find((item) => item.credentialUrl)?.credentialUrl || selected.href
-    : selected.href;
+  const screenHref = channel === "About"
+    ? portfolio?.cvUrl?.trim() || selected.href
+    : channel === "Certificates"
+      ? certificates.find((item) => item.credentialUrl)?.credentialUrl || selected.href
+      : selected.href;
   const screenExternal = screenHref.startsWith("http");
 
   return (
@@ -192,7 +195,7 @@ export default function RoomHero({ about, experience, certificates, projects }: 
         <RoomScene channel={channel} hoveredChannel={hoveredChannel} mode={mode} gyro={gyro} rebootKey={rebootKey} screenRef={screenRef} onUnavailable={() => setSceneUnavailable(true)} />
       ) : (
         <div className="room-static-fallback" aria-hidden="true">
-          <Image src="/profile.jpg" alt="" fill priority sizes="100vw" className="object-cover" />
+          <Image src={portfolio?.heroImageUrl || "/profile.jpg"} alt="" fill priority sizes="100vw" className="object-cover" />
         </div>
       )}
 
@@ -209,7 +212,7 @@ export default function RoomHero({ about, experience, certificates, projects }: 
         <p className="room-role">Full-Stack Developer <i /> Ethiopia</p>
         <p className="room-intro">Thoughtful digital experiences, built with care and a little curiosity.</p>
         <div className="room-links">
-          <a className="room-cv" href="/assets/certificates/cv.pdf" download="cv.pdf"><ArrowDownToLine size={15} /> Download CV</a>
+          <a className="room-cv" href={portfolio?.cvUrl || "/assets/certificates/cv.pdf"} download="cv.pdf"><ArrowDownToLine size={15} /> Download CV</a>
           <a href="https://github.com/dagimdesalegn" aria-label="GitHub" target="_blank" rel="noreferrer"><Github size={16} /></a>
           <a href="https://www.linkedin.com/in/dagimdesu/" aria-label="LinkedIn" target="_blank" rel="noreferrer"><Linkedin size={16} /></a>
           <a href="https://www.instagram.com/dagiiyo/" aria-label="Instagram" target="_blank" rel="noreferrer"><Instagram size={16} /></a>

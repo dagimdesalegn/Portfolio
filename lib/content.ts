@@ -42,7 +42,7 @@ export async function getSiteContent(): Promise<SiteContent> {
   const defaults = fallback as SiteContent;
   const repo = process.env.GITHUB_REPO || "dagimdesalegn/Portfolio";
   const branch = process.env.GITHUB_BRANCH || "main";
-  const url = `https://raw.githubusercontent.com/${repo}/${branch}/data/site-content.json`;
+  const url = `https://raw.githubusercontent.com/${repo}/${branch}/data/site-content.json?v=${Date.now()}`;
   try {
     const response = await fetch(url, { cache: "no-store" });
     if (!response.ok) return fallback as SiteContent;

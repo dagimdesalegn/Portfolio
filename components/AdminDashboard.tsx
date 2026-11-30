@@ -206,7 +206,7 @@ export default function AdminDashboard() {
           [kind === "hero" ? "heroImageUrl" : "cvUrl"]: result.url,
         },
       }));
-      setNotice({ kind: "success", text: `${kind === "hero" ? "TV wallpaper" : "CV"} uploaded. Publish changes to use it.` });
+      setNotice({ kind: "success", text: `${kind === "hero" ? "TV wallpaper" : "CV"} uploaded and published. The live portfolio will use the newest file.` });
     } catch (error) {
       setNotice({ kind: "error", text: error instanceof Error ? error.message : "Upload failed." });
     } finally {
