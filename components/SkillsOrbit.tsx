@@ -84,8 +84,15 @@ function SkillSatellite({
   reducedMotion: boolean;
 }) {
   const satellite = useRef<THREE.Group>(null);
+  const { size } = useThree();
+  const mobile = size.width < 600;
   const angle = (index / Math.max(1, total)) * Math.PI * 2;
-  const radius = ring === 0 ? 1.94 : ring === 1 ? 2.17 : 2.4;
+  // On narrow screens the projected orbit circumference is much smaller.
+  // Increase the orbital separation and move the camera back so labels have
+  // enough screen space instead of stacking on top of one another.
+  const radius = mobile
+    ? (ring === 0 ? 2.35 : ring === 1 ? 2.7 : 3.05)
+    : (ring === 0 ? 1.94 : ring === 1 ? 2.17 : 2.4);
   const speed = ring === 0 ? 0.13 : ring === 1 ? -0.105 : 0.075;
 
   useFrame((state) => {
@@ -93,11 +100,12 @@ function SkillSatellite({
 
     const t = state.clock.elapsedTime;
     const orbitAngle = angle + (reducedMotion ? 0 : t * speed);
-    const yWave = Math.sin(t * 0.7 + index * 0.8 + ring) * 0.18;
+    const yWave = Math.sin(t * 0.7 + index * 0.8 + ring) * (mobile ? 0.12 : 0.18);
+    const ringLift = mobile ? (ring - 1) * 0.22 : 0;
 
     satellite.current.position.set(
       Math.cos(orbitAngle) * radius,
-      yWave,
+      yWave + ringLift,
       Math.sin(orbitAngle) * radius,
     );
     satellite.current.rotation.y = -orbitAngle + Math.PI / 2;
@@ -200,7 +208,8 @@ function SatelliteOrbit({
 function GlobeCamera({ reducedMotion }: { reducedMotion: boolean }) {
   const { camera, size } = useThree();
   const portrait = size.width < size.height;
-  const baseDistance = portrait ? 6.8 : 6.15;
+  const mobile = size.width < 600;
+  const baseDistance = mobile ? (portrait ? 8.7 : 7.4) : (portrait ? 6.8 : 6.15);
 
   useEffect(() => {
     if (!(camera instanceof THREE.PerspectiveCamera)) return;

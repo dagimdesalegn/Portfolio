@@ -1194,7 +1194,25 @@ html[data-room-mode="day"] .portfolio-story .site-section { background:linear-gr
     height:auto;
   }
   .skills-globe {
-    height:clamp(400px,108vw,500px);
+    height:clamp(460px,125vw,590px);
+    width:100%;
+    margin-top:0;
+  }
+  .skill-orbit-pill {
+    gap:5px;
+    padding:5px 8px 5px 6px;
+    font-size:7px;
+    box-shadow:0 6px 16px rgba(30,58,50,.11),inset 0 1px rgba(255,255,255,.9);
+  }
+  .skill-orbit-icon {
+    width:21px;
+    height:21px;
+    border-radius:7px;
+    font-size:8px;
+  }
+  .skill-orbit-icon img {
+    width:15px;
+    height:15px;
   }
 }
 @keyframes mobile-menu-open {
