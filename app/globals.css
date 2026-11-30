@@ -1707,17 +1707,20 @@ html[data-room-mode="day"] .portfolio-story .site-section { background:linear-gr
 @keyframes skillGridIn { from { opacity:0; transform:translateY(18px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
 .site-footer-clean { padding:42px 0 24px; }
 .site-footer-clean .site-footer-inner { max-width:1100px; margin:0 auto; padding:0 28px; }
-.footer-main-row { display:flex; align-items:center; justify-content:space-between; gap:28px; padding-bottom:30px; border-bottom:1px solid rgba(255,255,255,.12); }
-.footer-tagline { max-width:420px; margin:0; color:rgba(255,255,255,.58); font-size:12px; line-height:1.7; text-align:right; }
 .footer-links-row { display:grid; grid-template-columns:1fr 1fr; gap:64px; padding:30px 0; }
 .footer-link-group { display:flex; flex-direction:column; align-items:flex-start; gap:10px; }
 .footer-link-group h3 { margin:0 0 5px; color:rgba(255,255,255,.42); font-size:10px; font-weight:900; letter-spacing:.18em; text-transform:uppercase; }
 .footer-link-group a { display:flex; align-items:center; gap:9px; color:rgba(255,255,255,.78); font-size:13px; font-weight:650; text-decoration:none; transition:color .2s,transform .2s; }
 .footer-link-group a:hover { color:#fff; transform:translateX(4px); }
-.footer-bottom { display:flex; justify-content:space-between; align-items:center; padding-top:20px; border-top:1px solid rgba(255,255,255,.09); color:rgba(255,255,255,.42); font-size:11px; }
+.footer-bottom {
+  display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:8px 28px;
+  padding-top:20px; border-top:1px solid rgba(255,255,255,.09);
+  color:rgba(255,255,255,.48); font-size:11px; text-align:center;
+}
 .footer-bottom p { margin:0; }
-.footer-bottom a { color:rgba(255,255,255,.62); text-decoration:none; }
-.footer-bottom a:hover { color:#fff; }
+.footer-built-with { color:rgba(255,255,255,.42); }
+.footer-back-to-top { color:rgba(255,255,255,.62); text-decoration:none; }
+.footer-back-to-top:hover { color:#fff; }
 @media (max-width: 900px) { .skills-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media (max-width: 640px) {
   .skills-section-clean { padding-top:72px; padding-bottom:72px; }
@@ -1731,12 +1734,11 @@ html[data-room-mode="day"] .portfolio-story .site-section { background:linear-gr
   .skill-grid-dot { right:10px; bottom:10px; width:5px; height:5px; }
   .site-footer-clean { padding:34px 0 20px; }
   .site-footer-clean .site-footer-inner { padding:0 20px; }
-  .footer-main-row { display:block; padding-bottom:24px; }
-  .footer-tagline { margin-top:14px; max-width:100%; text-align:left; }
   .footer-links-row { grid-template-columns:1fr 1fr; gap:28px; padding:24px 0; }
   .footer-link-group { gap:9px; }
   .footer-link-group a { font-size:12px; }
-  .footer-bottom { gap:16px; }
+  .footer-bottom { flex-direction:column; gap:7px; padding-top:18px; line-height:1.5; }
+  .footer-back-to-top { display:none; }
 }
 @media (max-width: 380px) { .skills-grid { gap:9px; } .skill-grid-card { padding:10px; } .skill-grid-copy h3 { font-size:11px; } .footer-links-row { gap:18px; } }
 @media (prefers-reduced-motion: reduce) { .skill-grid-card { animation:none; transition:none; } }
