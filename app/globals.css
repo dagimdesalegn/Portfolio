@@ -1395,3 +1395,142 @@ html[data-room-mode="day"] .portfolio-story .site-section { background:linear-gr
   .skills-mobile-grid,.skills-mobile-planet,.skills-mobile-orbit-ring,.skills-mobile-core img { animation:none; }
   .contact-submit::after { display:none; }
 }
+
+/* Final skill galaxy: every technology gets its own stable 3D planet card.
+   The central earth remains the visual anchor, while the cards float on separate
+   orbital rings so labels never overlap on desktop or mobile. */
+.skill-galaxy {
+  position:relative;
+  width:min(100%,1080px);
+  min-height:680px;
+  margin:18px auto 0;
+  padding:62px 34px 76px;
+  overflow:hidden;
+  isolation:isolate;
+  perspective:1400px;
+}
+.skill-galaxy-core {
+  position:absolute;
+  z-index:0;
+  left:50%;
+  top:49%;
+  width:250px;
+  height:250px;
+  transform:translate(-50%,-50%);
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(76,178,223,.11),transparent 66%);
+}
+.skill-galaxy-earth {
+  position:relative;
+  width:164px;
+  height:164px;
+  overflow:hidden;
+  border-radius:50%;
+  box-shadow:0 0 0 10px rgba(255,255,255,.22),0 0 0 18px rgba(212,163,115,.09),0 28px 70px rgba(30,58,50,.17);
+  animation:skill-earth-float 7s ease-in-out infinite;
+}
+.skill-galaxy-earth img { width:100%; height:100%; object-fit:cover; animation:skill-earth-spin 26s linear infinite; }
+.skill-galaxy-earth span { position:absolute; inset:0; border-radius:50%; box-shadow:inset -24px -16px 36px rgba(11,34,48,.35),inset 9px 5px 20px rgba(255,255,255,.15); }
+.skill-galaxy-core-label { position:absolute; bottom:-2px; color:rgba(30,58,50,.42); font-size:8px; font-weight:900; letter-spacing:.24em; }
+.skill-galaxy-orbit { position:absolute; z-index:0; left:50%; top:49%; border:1px solid rgba(185,92,66,.19); border-radius:50%; pointer-events:none; transform-style:preserve-3d; }
+.skill-galaxy-orbit-a { width:420px; height:210px; transform:translate(-50%,-50%) rotateX(68deg) rotateZ(-12deg); animation:skill-orbit-spin-a 18s linear infinite; }
+.skill-galaxy-orbit-b { width:650px; height:330px; transform:translate(-50%,-50%) rotateX(68deg) rotateZ(20deg); border-color:rgba(212,163,115,.22); animation:skill-orbit-spin-b 25s linear infinite reverse; }
+.skill-galaxy-orbit-c { width:900px; height:460px; transform:translate(-50%,-50%) rotateX(68deg) rotateZ(-18deg); border-color:rgba(30,58,50,.12); animation:skill-orbit-spin-c 32s linear infinite; }
+.skill-galaxy-grid {
+  position:relative;
+  z-index:3;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:22px 18px;
+  transform-style:preserve-3d;
+}
+.skill-planet { position:relative; min-width:0; min-height:84px; display:flex; align-items:center; justify-content:center; animation:skill-card-float 5.5s ease-in-out infinite; animation-delay:var(--skill-delay); transform-style:preserve-3d; }
+.skill-planet-card {
+  position:relative;
+  z-index:2;
+  width:100%;
+  min-height:72px;
+  display:grid;
+  grid-template-columns:auto 1fr;
+  grid-template-rows:auto auto;
+  align-items:center;
+  column-gap:10px;
+  padding:9px 11px;
+  border:1px solid rgba(30,58,50,.15);
+  border-radius:19px;
+  background:rgba(255,255,255,.94);
+  color:#1e3a32;
+  box-shadow:0 14px 32px rgba(30,58,50,.11),inset 0 1px rgba(255,255,255,.96);
+  backdrop-filter:blur(10px);
+  transform:translateZ(18px);
+  transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease;
+}
+.skill-planet-card:hover { transform:translateY(-5px) translateZ(26px); border-color:rgba(185,92,66,.45); box-shadow:0 20px 42px rgba(30,58,50,.17),inset 0 1px rgba(255,255,255,.96); }
+.skill-planet .skill-orbit-icon { width:36px; height:36px; grid-row:1 / 3; border-radius:11px; }
+.skill-planet .skill-orbit-icon img { width:23px; height:23px; }
+.skill-planet-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#1e3a32; font:850 11px/1.2 var(--font-space-grotesk),sans-serif; }
+.skill-planet-status { color:rgba(185,92,66,.62); font:800 7px/1 var(--font-space-grotesk),sans-serif; letter-spacing:.12em; }
+.skill-planet-orbit { position:absolute; z-index:1; width:92px; height:44px; border:1px solid rgba(185,92,66,.16); border-radius:50%; transform:rotateX(70deg) rotateZ(-12deg) translateZ(-4px); animation:skill-mini-orbit 7s linear infinite; }
+.skill-planet:nth-child(3n) .skill-planet-orbit { border-color:rgba(212,163,115,.25); animation-direction:reverse; }
+.skill-planet:nth-child(4n) .skill-planet-orbit { width:105px; transform:rotateX(70deg) rotateZ(24deg) translateZ(-4px); }
+.skill-galaxy-motion-label { position:absolute; z-index:4; left:50%; bottom:21px; transform:translateX(-50%); white-space:nowrap; color:rgba(30,58,50,.38); font-size:8px; font-weight:900; letter-spacing:.22em; }
+@keyframes skill-earth-spin { to { transform:rotate(360deg); } }
+@keyframes skill-earth-float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-8px); } }
+@keyframes skill-card-float { 0%,100% { transform:translate3d(0,0,0) rotateX(0deg); } 50% { transform:translate3d(0,-6px,8px) rotateX(1deg); } }
+@keyframes skill-mini-orbit { to { transform:rotateX(70deg) rotateZ(348deg) translateZ(-4px); } }
+@keyframes skill-orbit-spin-a { to { transform:translate(-50%,-50%) rotateX(68deg) rotateZ(348deg); } }
+@keyframes skill-orbit-spin-b { to { transform:translate(-50%,-50%) rotateX(68deg) rotateZ(-340deg); } }
+@keyframes skill-orbit-spin-c { to { transform:translate(-50%,-50%) rotateX(68deg) rotateZ(342deg); } }
+
+/* Hero portrait frame: cleaner layered editorial border. */
+.hero-portrait::before { content:""; position:absolute; z-index:3; inset:-9px; border:1px solid rgba(244,228,204,.55); border-radius:28px; pointer-events:none; }
+.hero-portrait::after { content:""; position:absolute; z-index:3; inset:-18px; border:1px solid rgba(212,163,115,.32); border-radius:36px; pointer-events:none; }
+.hero-portrait .relative { box-shadow:0 30px 75px rgba(0,0,0,.26),inset 0 0 0 1px rgba(255,255,255,.16); }
+.hero-portrait .relative::after { content:""; position:absolute; inset:0; z-index:2; background:linear-gradient(145deg,rgba(255,255,255,.15),transparent 28%,transparent 72%,rgba(185,92,66,.08)); pointer-events:none; }
+
+/* More polished contact action and footer on small screens. */
+.contact-submit { letter-spacing:.02em; }
+.contact-submit:focus-visible { outline:3px solid rgba(185,92,66,.28); outline-offset:3px; }
+.site-footer::after { content:""; position:absolute; left:-120px; bottom:-170px; width:300px; height:300px; border:1px solid rgba(244,228,204,.06); border-radius:50%; }
+@media (max-width: 900px) {
+  .skill-galaxy { min-height:720px; padding-left:22px; padding-right:22px; }
+  .skill-galaxy-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px 14px; }
+  .skill-galaxy-core { opacity:.92; }
+}
+@media (max-width: 767px) {
+  .skill-galaxy {
+    min-height:760px;
+    padding:28px 4px 62px;
+    perspective:900px;
+  }
+  .skill-galaxy-core { width:180px; height:180px; top:50%; opacity:.75; }
+  .skill-galaxy-earth { width:106px; height:106px; box-shadow:0 0 0 7px rgba(255,255,255,.24),0 0 0 12px rgba(212,163,115,.08),0 18px 45px rgba(30,58,50,.13); }
+  .skill-galaxy-core-label { bottom:0; font-size:7px; }
+  .skill-galaxy-orbit-a { width:250px; height:125px; }
+  .skill-galaxy-orbit-b { width:430px; height:215px; }
+  .skill-galaxy-orbit-c { width:620px; height:310px; }
+  .skill-galaxy-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 10px; }
+  .skill-planet { min-height:70px; }
+  .skill-planet-card { min-height:61px; padding:7px 8px; border-radius:16px; column-gap:7px; }
+  .skill-planet .skill-orbit-icon { width:31px; height:31px; border-radius:10px; }
+  .skill-planet .skill-orbit-icon img { width:20px; height:20px; }
+  .skill-planet-name { font-size:9px; }
+  .skill-planet-status { font-size:6px; }
+  .skill-planet-orbit { width:76px; height:36px; }
+  .skill-planet:nth-child(4n) .skill-planet-orbit { width:88px; }
+  .skill-galaxy-motion-label { bottom:17px; font-size:7px; letter-spacing:.16em; }
+  .site-footer { margin-top:0; }
+  .site-footer-inner { padding:34px 18px 24px; gap:20px; }
+  .site-footer-brand { padding:12px 13px; border:1px solid rgba(244,228,204,.1); border-radius:18px; background:rgba(255,255,255,.035); }
+  .site-footer-brand-image { width:48px; height:48px; }
+  .site-footer-nav { gap:8px; }
+  .site-footer-nav a { min-height:44px; border:1px solid rgba(244,228,204,.1); background:rgba(255,255,255,.025); border-radius:12px; font-size:10px; }
+  .site-footer-socials { justify-content:center; gap:10px; }
+  .site-footer-socials a { width:44px; height:44px; border-radius:13px; background:rgba(255,255,255,.045); }
+  .site-footer-copy { text-align:center; font-size:9px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .skill-galaxy-core,.skill-galaxy-earth img,.skill-planet,.skill-planet-orbit,.skill-galaxy-orbit { animation:none; }
+}
