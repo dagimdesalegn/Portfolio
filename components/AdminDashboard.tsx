@@ -15,6 +15,7 @@ import {
   Mail,
   Menu,
   MonitorPlay,
+  Pencil,
   Plus,
   Save,
   ShieldCheck,
@@ -69,6 +70,8 @@ export default function AdminDashboard() {
   const [messages, setMessages] = useState<AdminMessage[]>([]);
   const [tab, setTab] = useState<AdminTab>("experience");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [editingExperienceId, setEditingExperienceId] = useState<string | null>(null);
+  const [editingCertificateId, setEditingCertificateId] = useState<string | null>(null);
   const [notice, setNotice] = useState<Notice>(null);
   const [busy, setBusy] = useState<"login" | "save" | "logout" | null>(null);
   const [uploadingId, setUploadingId] = useState<string | null>(null);
@@ -137,7 +140,7 @@ export default function AdminDashboard() {
     }
   }
 
-  async function saveContent() {
+  async function saveContent(): Promise<boolean> {
     setBusy("save");
     setNotice({ kind: "info", text: "Publishing portfolio content..." });
     try {
@@ -149,8 +152,10 @@ export default function AdminDashboard() {
       const result = await response.json().catch(() => ({})) as { message?: string };
       if (!response.ok) throw new Error(result.message ?? "Changes could not be published.");
       setNotice({ kind: "success", text: "Changes published. The public portfolio will update shortly." });
+      return true;
     } catch (error) {
       setNotice({ kind: "error", text: error instanceof Error ? error.message : "Save failed." });
+      return false;
     } finally {
       setBusy(null);
     }
@@ -211,6 +216,7 @@ export default function AdminDashboard() {
       location: "", technologies: [], visible: true, order: content.experience.length + 1,
     };
     setContent((current) => ({ ...current, experience: [...current.experience, item] }));
+    setEditingExperienceId(item.id);
   }
 
   function addCertificate() {
@@ -220,6 +226,7 @@ export default function AdminDashboard() {
       order: content.certificates.length + 1,
     };
     setContent((current) => ({ ...current, certificates: [...current.certificates, item] }));
+    setEditingCertificateId(item.id);
   }
 
   function updateExperience(id: string, patch: Partial<Experience>) {
@@ -376,20 +383,32 @@ export default function AdminDashboard() {
                   <span className="admin-record-index">{String(index + 1).padStart(2, "0")}</span>
                   <div className="admin-record-title"><h2>{item.role || "New experience"}</h2><p>{item.company || "Add an organization"}</p></div>
                   <div className="admin-record-actions">
+                    {editingExperienceId === item.id ? (
+                      <button type="button" className="admin-record-update" onClick={async () => { if (await saveContent()) setEditingExperienceId(null); }} disabled={busy === "save"} aria-label={`Update ${item.role || "experience"}`}><Check size={15} /><span>Update</span></button>
+                    ) : (
+                      <button type="button" className="admin-record-edit" onClick={() => setEditingExperienceId(item.id)} aria-label={`Edit ${item.role || "experience"}`}><Pencil size={15} /><span>Edit</span></button>
+                    )}
                     <button type="button" className="admin-square" onClick={() => updateExperience(item.id, { visible: item.visible === false })} aria-label={item.visible === false ? "Show experience" : "Hide experience"} title={item.visible === false ? "Show on portfolio" : "Hide from portfolio"}>{item.visible === false ? <EyeOff size={16} /> : <Eye size={16} />}</button>
                     <button type="button" className="admin-delete" onClick={() => setContent((current) => ({ ...current, experience: current.experience.filter((entry) => entry.id !== item.id) }))} aria-label={`Delete ${item.role || "experience"}`} title="Delete experience"><Trash2 size={16} /></button>
                   </div>
                 </div>
                 {item.visible === false && <p className="admin-hidden-note">Hidden from the public portfolio</p>}
-                <div className="admin-form-grid">
-                  <Field label="Role" value={item.role} onChange={(value) => updateExperience(item.id, { role: value })} placeholder="e.g. Software Engineer" />
-                  <Field label="Company" value={item.company} onChange={(value) => updateExperience(item.id, { company: value })} placeholder="Organization" />
-                  <Field label="Period" value={item.period} onChange={(value) => updateExperience(item.id, { period: value })} placeholder="e.g. 2024 - Present" />
-                  <Field label="Location" value={item.location ?? ""} onChange={(value) => updateExperience(item.id, { location: value })} placeholder="City or remote" />
-                  <TextAreaField label="Description" value={item.description} onChange={(value) => updateExperience(item.id, { description: value })} placeholder="What you worked on and the impact it had" rows={4} wide />
-                  <Field label="Technologies" value={(item.technologies ?? []).join(", ")} onChange={(value) => updateExperience(item.id, { technologies: value.split(",").map((entry) => entry.trim()).filter(Boolean) })} placeholder="React, TypeScript, ..." wide />
-                  <Field label="Display order" type="number" value={String(item.order ?? index + 1)} onChange={(value) => updateExperience(item.id, { order: Number(value) || 0 })} />
-                </div>
+                {editingExperienceId === item.id ? (
+                  <div className="admin-form-grid">
+                    <Field label="Role" value={item.role} onChange={(value) => updateExperience(item.id, { role: value })} placeholder="e.g. Software Engineer" />
+                    <Field label="Company" value={item.company} onChange={(value) => updateExperience(item.id, { company: value })} placeholder="Organization" />
+                    <Field label="Period" value={item.period} onChange={(value) => updateExperience(item.id, { period: value })} placeholder="e.g. 2024 - Present" />
+                    <Field label="Location" value={item.location ?? ""} onChange={(value) => updateExperience(item.id, { location: value })} placeholder="City or remote" />
+                    <TextAreaField label="Description" value={item.description} onChange={(value) => updateExperience(item.id, { description: value })} placeholder="What you worked on and the impact it had" rows={4} wide />
+                    <Field label="Technologies" value={(item.technologies ?? []).join(", ")} onChange={(value) => updateExperience(item.id, { technologies: value.split(",").map((entry) => entry.trim()).filter(Boolean) })} placeholder="React, TypeScript, ..." wide />
+                    <Field label="Display order" type="number" value={String(item.order ?? index + 1)} onChange={(value) => updateExperience(item.id, { order: Number(value) || 0 })} />
+                  </div>
+                ) : (
+                  <div className="admin-record-summary">
+                    {item.description && <p>{item.description}</p>}
+                    <div>{item.period && <span>{item.period}</span>}{item.location && <span>{item.location}</span>}{item.technologies?.map((technology) => <span key={technology}>{technology}</span>)}</div>
+                  </div>
+                )}
               </article>)}
               <button type="button" className="admin-add-card" onClick={addExperience}><Plus size={16} /> Add experience</button>
             </section>}
@@ -402,27 +421,41 @@ export default function AdminDashboard() {
                   <span className="admin-record-index">{String(index + 1).padStart(2, "0")}</span>
                   <div className="admin-record-title"><h2>{item.title || "New certificate"}</h2><p>{item.issuer || "Add an issuer"}</p></div>
                   <div className="admin-record-actions">
+                    {editingCertificateId === item.id ? (
+                      <button type="button" className="admin-record-update" onClick={async () => { if (await saveContent()) setEditingCertificateId(null); }} disabled={busy === "save"} aria-label={`Update ${item.title || "certificate"}`}><Check size={15} /><span>Update</span></button>
+                    ) : (
+                      <button type="button" className="admin-record-edit" onClick={() => setEditingCertificateId(item.id)} aria-label={`Edit ${item.title || "certificate"}`}><Pencil size={15} /><span>Edit</span></button>
+                    )}
                     <button type="button" className="admin-square" onClick={() => updateCertificate(item.id, { visible: item.visible === false })} aria-label={item.visible === false ? "Show certificate" : "Hide certificate"} title={item.visible === false ? "Show on portfolio" : "Hide from portfolio"}>{item.visible === false ? <EyeOff size={16} /> : <Eye size={16} />}</button>
                     <button type="button" className="admin-delete" onClick={() => setContent((current) => ({ ...current, certificates: current.certificates.filter((entry) => entry.id !== item.id) }))} aria-label={`Delete ${item.title || "certificate"}`} title="Delete certificate"><Trash2 size={16} /></button>
                   </div>
                 </div>
                 {item.visible === false && <p className="admin-hidden-note">Hidden from the public portfolio</p>}
-                <div className="admin-form-grid">
-                  <Field label="Certificate title" value={item.title} onChange={(value) => updateCertificate(item.id, { title: value })} placeholder="Award or course name" />
-                  <Field label="Issuer" value={item.issuer} onChange={(value) => updateCertificate(item.id, { issuer: value })} placeholder="Organization or institution" />
-                  <Field label="Issue date" value={item.date ?? ""} onChange={(value) => updateCertificate(item.id, { date: value })} placeholder="Month and year" />
-                  <Field label="Credential ID" value={item.credentialId ?? ""} onChange={(value) => updateCertificate(item.id, { credentialId: value })} placeholder="Optional" />
-                  <TextAreaField label="Description" value={item.description ?? ""} onChange={(value) => updateCertificate(item.id, { description: value })} placeholder="What this credential recognizes" rows={3} wide />
-                  <Field label="Credential URL" value={item.credentialUrl ?? ""} onChange={(value) => updateCertificate(item.id, { credentialUrl: value })} placeholder="https://..." wide />
-                  <Field label="Image URL" value={item.imageUrl ?? ""} onChange={(value) => updateCertificate(item.id, { imageUrl: value })} placeholder="Optional image address" wide />
-                  <label className="admin-upload-field">
-                    <span><ImagePlus size={17} /> Certificate image</span>
-                    <small>{uploadingId === item.id ? "Uploading..." : item.imageUrl ? "Replace image" : "Choose an image"}</small>
-                    <input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploadingId === item.id} onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadCertificate(file, item.id); event.currentTarget.value = ""; }} />
-                  </label>
-                  {item.imageUrl && <div className="admin-image-preview"><img src={item.imageUrl} alt={`Preview for ${item.title || "certificate"}`} /><span>Image preview</span></div>}
-                  <Field label="Display order" type="number" value={String(item.order ?? index + 1)} onChange={(value) => updateCertificate(item.id, { order: Number(value) || 0 })} />
-                </div>
+                {editingCertificateId === item.id ? (
+                  <div className="admin-form-grid">
+                    <Field label="Certificate title" value={item.title} onChange={(value) => updateCertificate(item.id, { title: value })} placeholder="Award or course name" />
+                    <Field label="Issuer" value={item.issuer} onChange={(value) => updateCertificate(item.id, { issuer: value })} placeholder="Organization or institution" />
+                    <Field label="Issue date" value={item.date ?? ""} onChange={(value) => updateCertificate(item.id, { date: value })} placeholder="Month and year" />
+                    <Field label="Credential ID" value={item.credentialId ?? ""} onChange={(value) => updateCertificate(item.id, { credentialId: value })} placeholder="Optional" />
+                    <TextAreaField label="Description" value={item.description ?? ""} onChange={(value) => updateCertificate(item.id, { description: value })} placeholder="What this credential recognizes" rows={3} wide />
+                    <Field label="Credential URL" value={item.credentialUrl ?? ""} onChange={(value) => updateCertificate(item.id, { credentialUrl: value })} placeholder="https://..." wide />
+                    <Field label="Image URL" value={item.imageUrl ?? ""} onChange={(value) => updateCertificate(item.id, { imageUrl: value })} placeholder="Optional image address" wide />
+                    <label className="admin-upload-field">
+                      <span><ImagePlus size={17} /> Certificate image</span>
+                      <small>{uploadingId === item.id ? "Uploading..." : item.imageUrl ? "Replace image" : "Choose an image"}</small>
+                      <input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploadingId === item.id} onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadCertificate(file, item.id); event.currentTarget.value = ""; }} />
+                    </label>
+                    {item.imageUrl && <div className="admin-image-preview"><img src={item.imageUrl} alt={`Preview for ${item.title || "certificate"}`} /><span>Image preview</span></div>}
+                    <Field label="Display order" type="number" value={String(item.order ?? index + 1)} onChange={(value) => updateCertificate(item.id, { order: Number(value) || 0 })} />
+                  </div>
+                ) : (
+                  <div className="admin-record-summary">
+                    {item.description && <p>{item.description}</p>}
+                    <div>{item.date && <span>{item.date}</span>}{item.credentialId && <span>ID: {item.credentialId}</span>}</div>
+                    {item.credentialUrl && <a href={item.credentialUrl} target="_blank" rel="noreferrer" className="admin-record-link">Open credential <ArrowUpRight size={13} /></a>}
+                    {item.imageUrl && <div className="admin-record-thumb"><img src={item.imageUrl} alt={`Preview for ${item.title || "certificate"}`} /></div>}
+                  </div>
+                )}
               </article>)}
               <button type="button" className="admin-add-card" onClick={addCertificate}><Plus size={16} /> Add certificate</button>
             </section>}

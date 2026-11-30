@@ -461,6 +461,20 @@ html[data-room-mode="day"] body { background: #f9f6f0; }
 .admin-record-title h2, .admin-message-head h2 { overflow:hidden; margin:0; color:#1e3a32; font-family:var(--font-space-grotesk),sans-serif; font-size:15px; font-weight:650; text-overflow:ellipsis; white-space:nowrap; }
 .admin-record-title p { overflow:hidden; margin:3px 0 0; color:rgba(26,26,26,.48); font-size:10px; text-overflow:ellipsis; white-space:nowrap; }
 .admin-record-actions { display:flex; gap:6px; }
+.admin-record-actions { flex-wrap:wrap; align-items:center; }
+.admin-record-edit,.admin-record-update { display:inline-flex; min-height:36px; align-items:center; justify-content:center; gap:6px; padding:0 10px; border:1px solid rgba(30,58,50,.16); border-radius:6px; background:#fff; color:#1e3a32; cursor:pointer; font-size:10px; font-weight:800; }
+.admin-record-edit:hover { border-color:rgba(30,58,50,.38); background:#f4f7f4; }
+.admin-record-update { border-color:#1e3a32; background:#1e3a32; color:#fff; }
+.admin-record-update:hover { border-color:#b95c42; background:#b95c42; }
+.admin-record-update:disabled { cursor:wait; opacity:.65; }
+.admin-record-summary { display:grid; gap:13px; padding:2px 0 0 43px; }
+.admin-record-summary > p { max-width:860px; margin:0; color:rgba(26,26,26,.76); font-size:12px; line-height:1.75; white-space:pre-line; }
+.admin-record-summary > div:not(.admin-record-thumb) { display:flex; flex-wrap:wrap; gap:6px; }
+.admin-record-summary > div:not(.admin-record-thumb) > span { padding:5px 8px; border:1px solid rgba(30,58,50,.12); border-radius:5px; background:#f4f6f3; color:rgba(30,58,50,.76); font-size:9px; font-weight:750; }
+.admin-record-link { display:inline-flex; width:fit-content; align-items:center; gap:6px; color:#9d4e38; font-size:11px; font-weight:750; text-decoration:none; }
+.admin-record-link:hover { color:#1e3a32; }
+.admin-record-thumb { position:relative; width:min(240px,100%); height:132px; overflow:hidden; border:1px solid rgba(30,58,50,.12); border-radius:6px; background:#f4f6f3; }
+.admin-record-thumb img { width:100%; height:100%; object-fit:cover; }
 .admin-record-actions .admin-square, .admin-record-actions .admin-delete { width:36px; height:36px; min-width:36px; min-height:36px; padding:0; border-radius:6px; cursor:pointer; }
 .admin-record-actions .admin-square:hover, .admin-delete:hover { border-color:rgba(185,92,66,.4); }
 .admin-hidden-note { margin:-7px 0 14px 43px; color:#a15b3c; font-size:10px; font-weight:700; }

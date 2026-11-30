@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import Projects from "@/components/Projects";
 import Contact from "@/components/Contact";
 import Skills from "@/components/Skills";
+import Navbar from "@/components/Navbar";
 import { getFeaturedGithubProjects } from "@/lib/github";
 import { getSiteContent } from "@/lib/content";
 
@@ -16,6 +17,7 @@ export default async function HomePage() {
 
   return (
     <div className="min-h-screen">
+      <Navbar />
       <InteractiveTvScene
         about={content.about}
         experience={content.experience}
