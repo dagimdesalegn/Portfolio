@@ -70,7 +70,12 @@
     "heroImageUrl": "/profile.jpg",
     "cvUrl": "/assets/certificates/cv.pdf",
     "skills": [
-      "React"
+      "React",
+      "Python",
+      "Tailwind CSS",
+      "JavaScript",
+      "TypeScript",
+      "Next.js"
     ]
   }
 }
