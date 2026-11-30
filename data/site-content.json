@@ -67,7 +67,7 @@
     }
   ],
   "portfolio": {
-    "heroImageUrl": "/profile.jpg",
+    "heroImageUrl": "https://raw.githubusercontent.com/dagimdesalegn/Portfolio/main/public/assets/profile/hero.jpg?v=1796052852294",
     "cvUrl": "/assets/certificates/cv.pdf",
     "skills": [
       "React",
