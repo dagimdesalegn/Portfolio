@@ -269,6 +269,49 @@ function StarField() {
   );
 }
 
+function MobileSkillGalaxy({ skills, reducedMotion }: { skills: OrbitSkill[]; reducedMotion: boolean }) {
+  return (
+    <div className="skills-mobile-galaxy" aria-label="Skills">
+      <div className="skills-mobile-core" aria-hidden="true">
+        <img src="/assets/earth-blue-marble.jpg" alt="" />
+      </div>
+      <div className="skills-mobile-grid">
+        {skills.map((skill, index) => (
+          <div
+            className="skills-mobile-planet"
+            key={`${skill.name}-${index}`}
+            style={{ animationDelay: `${(index % 6) * -0.55}s` }}
+          >
+            <div className="skills-mobile-orbit-ring" aria-hidden="true" />
+            <div className="skills-mobile-pill">
+              <span className="skill-orbit-icon">
+                {skill.icon ? (
+                  <img
+                    src={skill.icon}
+                    alt=""
+                    loading="lazy"
+                    onError={(event) => {
+                      const image = event.currentTarget;
+                      image.style.display = "none";
+                      const fallback = image.parentElement?.querySelector("[data-fallback]");
+                      fallback?.removeAttribute("hidden");
+                    }}
+                  />
+                ) : null}
+                <span data-fallback={skill.icon ? "true" : undefined} hidden={Boolean(skill.icon)}>
+                  {fallbackIcon(skill.name)}
+                </span>
+              </span>
+              <span className="skill-orbit-name">{skill.name}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+      {!reducedMotion && <span className="skills-mobile-motion-label">ROTATING TOOLKIT</span>}
+    </div>
+  );
+}
+
 export default function SkillsOrbit({
   skills,
   reducedMotion,
@@ -277,6 +320,9 @@ export default function SkillsOrbit({
   reducedMotion: boolean;
 }) {
   return (
+    <>
+      <MobileSkillGalaxy skills={skills} reducedMotion={reducedMotion} />
+      <div className="skills-desktop-galaxy">
     <Canvas
       camera={{ position: [0, 0.08, 6.15], fov: 45 }}
       dpr={[1, 1.35]}
@@ -298,5 +344,7 @@ export default function SkillsOrbit({
         />
       ))}
     </Canvas>
+      </div>
+    </>
   );
 }
