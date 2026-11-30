@@ -1,16 +1,17 @@
 "use client";
 
 import { Menu, X } from "lucide-react";
+import { Award, BriefcaseBusiness, Code2, FolderGit2, House, MessageCircle, UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 
 const links = [
-  { href: "#top", label: "Home" },
-  { href: "#about", label: "About" },
-  { href: "#skills", label: "Skills" },
-  { href: "#projects", label: "Projects" },
-  { href: "#experience", label: "Experience" },
-  { href: "#certificates", label: "Certificates" },
-  { href: "#contact", label: "Contact" },
+  { href: "#top", label: "Home", icon: House },
+  { href: "#about", label: "About", icon: UserRound },
+  { href: "#skills", label: "Skills", icon: Code2 },
+  { href: "#projects", label: "Projects", icon: FolderGit2 },
+  { href: "#experience", label: "Experience", icon: BriefcaseBusiness },
+  { href: "#certificates", label: "Certificates", icon: Award },
+  { href: "#contact", label: "Contact", icon: MessageCircle },
 ];
 
 export default function Navbar() {
@@ -48,9 +49,10 @@ export default function Navbar() {
         {open ? <X size={20} /> : <Menu size={20} />}
       </button>
       <nav id="portfolio-sidebar-nav" className="site-sidebar-nav" aria-label="Portfolio sections" aria-hidden={!open}>
-        {links.map((link) => (
-          <a key={link.href} href={link.href} tabIndex={open ? 0 : -1} onClick={() => setOpen(false)} className={`site-sidebar-link ${active === link.href ? "is-active" : ""}`} aria-current={active === link.href ? "location" : undefined}>
-            {link.label}
+        {links.map(({ href, label, icon: Icon }) => (
+          <a key={href} href={href} tabIndex={open ? 0 : -1} onClick={() => setOpen(false)} className={`site-sidebar-link ${active === href ? "is-active" : ""}`} aria-current={active === href ? "location" : undefined}>
+            <Icon size={16} aria-hidden="true" />
+            <span>{label}</span>
           </a>
         ))}
       </nav>
