@@ -760,17 +760,25 @@ html[data-room-mode="day"] .portfolio-story .site-section { background:linear-gr
 
 .site-navbar { top:12px; right:auto; left:50%; width:min(1420px,calc(100% - 28px)); transform:translateX(-50%); overflow:visible; border:1px solid transparent; border-radius:20px; background:transparent; box-shadow:none; backdrop-filter:none; }
 .site-navbar.is-scrolled { border-color:transparent; background:transparent; box-shadow:none; }
-.site-navbar > div:first-child { background:#75c7f1; }
-.site-nav-link { display:inline-flex; min-height:40px; align-items:center; justify-content:center; padding:0 14px; border:1px solid rgba(120,190,232,.48); border-radius:999px; background:#184e77; color:#fff; font-size:12px; font-weight:750; text-decoration:none; transition:background .2s ease,border-color .2s ease,color .2s ease,transform .2s ease; }
-.site-nav-link:hover { transform:translateY(-1px); border-color:#9bdcff; background:#236c9e; color:#fff; }
-.site-nav-link.is-active,.site-navbar.is-scrolled .site-nav-link.is-active { border-color:#9bdcff; background:#2b7fb6; color:#fff; box-shadow:0 5px 16px rgba(43,127,182,.3); }
-.site-navbar.is-scrolled .site-nav-link { border-color:rgba(120,190,232,.48); background:#184e77; color:#fff; }
-.site-navbar.is-scrolled .site-nav-link:hover { border-color:#9bdcff; background:#236c9e; color:#fff; }
-.site-nav-toggle,.site-navbar.is-scrolled .site-nav-toggle { border-color:rgba(120,190,232,.62); background:#184e77; color:#fff; }
-.site-mobile-nav { border-top-color:rgba(120,190,232,.38); background:#0d2a42; }
-.site-mobile-nav-link { border-color:rgba(120,190,232,.48); background:#184e77; color:#fff; }
-.site-mobile-nav-link:hover { border-color:#9bdcff; background:#236c9e; color:#fff; }
-.site-mobile-nav-link.is-active { border-color:#9bdcff; background:#2b7fb6; color:#fff; }
+.site-navbar > div:first-child { background:#d4a373; }
+.site-nav-link { position:relative; display:inline-flex; min-height:40px; align-items:center; justify-content:center; padding:0 12px; border:0; border-radius:0; background:transparent; color:#f4e4cc; font-size:12px; font-weight:750; text-decoration:none; transition:color .2s ease,transform .2s ease; }
+.site-nav-link::after { position:absolute; right:12px; bottom:4px; left:12px; height:2px; transform:scaleX(0); transform-origin:left; background:#d4a373; content:""; transition:transform .2s ease; }
+.site-nav-link:hover { transform:translateY(-1px); background:transparent; color:#fff; }
+.site-nav-link:hover::after,.site-nav-link.is-active::after { transform:scaleX(1); }
+.site-nav-link.is-active { background:transparent; color:#e4bb83; box-shadow:none; }
+.site-navbar.is-scrolled .site-nav-link { background:transparent; color:#1e3a32; }
+.site-navbar.is-scrolled .site-nav-link:hover { background:transparent; color:#a64d37; }
+.site-navbar.is-scrolled .site-nav-link.is-active { background:transparent; color:#a64d37; }
+.site-navbar.is-scrolled .site-nav-link::after { background:#a64d37; }
+.site-nav-toggle,.site-navbar.is-scrolled .site-nav-toggle { border-color:rgba(244,228,204,.42); background:transparent; color:#f4e4cc; }
+.site-navbar.is-scrolled .site-nav-toggle { border-color:rgba(30,58,50,.32); color:#1e3a32; }
+.site-mobile-nav { border-top-color:rgba(244,228,204,.2); background:rgba(20,47,37,.96); }
+.site-navbar.is-scrolled .site-mobile-nav { border-top-color:rgba(30,58,50,.14); background:rgba(249,246,240,.98); }
+.site-mobile-nav-link { border-color:transparent; border-radius:0; border-bottom-color:rgba(244,228,204,.18); background:transparent; color:#f4e4cc; }
+.site-mobile-nav-link:hover { border-color:transparent; border-bottom-color:#d4a373; background:transparent; color:#fff; }
+.site-mobile-nav-link.is-active { border-color:transparent; border-bottom-color:#d4a373; background:transparent; color:#e4bb83; }
+.site-navbar.is-scrolled .site-mobile-nav-link { border-bottom-color:rgba(30,58,50,.16); color:#1e3a32; }
+.site-navbar.is-scrolled .site-mobile-nav-link:hover,.site-navbar.is-scrolled .site-mobile-nav-link.is-active { border-bottom-color:#a64d37; background:transparent; color:#a64d37; }
 
 
 .portfolio-story .site-section h2,
