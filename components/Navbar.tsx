@@ -61,8 +61,8 @@ export default function Navbar() {
             <Image src="/profile.jpg" alt="Dagim Desalegn" fill className="object-cover" sizes="40px" />
           </span>
           <span className="min-w-0 leading-tight">
-            <span className={`block whitespace-nowrap font-heading text-xs font-extrabold tracking-tight sm:text-sm ${scrolled ? "text-adwa-green" : "text-white"}`}>Dagim Desalegn</span>
-            <span className={`mt-0.5 block whitespace-nowrap text-[9px] font-bold uppercase tracking-[0.08em] sm:text-[10px] ${scrolled ? "text-adwa-green/80" : "text-white/90"}`}>Full-Stack Developer</span>
+            <span className={`site-brand-name block whitespace-nowrap font-heading text-xs font-extrabold tracking-tight sm:text-sm ${scrolled ? "text-adwa-green" : "text-white"}`}>Dagim Desalegn</span>
+            <span className={`site-brand-role mt-0.5 block whitespace-nowrap text-[9px] font-bold uppercase tracking-[0.08em] sm:text-[10px] ${scrolled ? "text-adwa-green/80" : "text-white/90"}`}>Full-Stack Developer</span>
           </span>
         </a>
 

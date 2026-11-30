@@ -335,8 +335,6 @@ html[data-room-mode="night"] .site-section article h3,
 html[data-room-mode="night"] .site-section article span,
 html[data-room-mode="night"] .site-section label { color: #1E3A32; }
 html[data-room-mode="night"] .site-section article, html[data-room-mode="night"] .site-section .about-card, html[data-room-mode="night"] .site-section .tibeb-grid { border-color: rgba(212,163,115,.38); background-color: rgba(255,255,255,.92); }
-html[data-room-mode="night"] header.fixed { border-color: rgba(212,163,115,.38); background: rgba(249,246,240,.96); }
-html[data-room-mode="night"] header.fixed a, html[data-room-mode="night"] header.fixed button { color: #1E3A32; }
 html[data-room-mode="night"] .site-section a { color: #B95C42; }
 html[data-room-mode="night"] #contact input, html[data-room-mode="night"] #contact textarea { border-color: rgba(212,163,115,.45); background: #FFFFFF; color: #1A1A1A; }
 html[data-room-mode="day"] body { background: #f9f6f0; }
@@ -758,10 +756,35 @@ html[data-room-mode="day"] .portfolio-story .site-section { background:linear-gr
   .portfolio-story .site-section p { overflow-wrap:anywhere; color:rgba(26,26,26,.82); }
   .about-portrait-frame { max-width:190px; }
 }
-.footer-menu-toggle,
-.footer-menu-toggle:focus,
-.footer-menu-toggle:hover,
-.footer-navigation.is-open { display:none !important; }
+.site-navbar .site-brand-name { color:#f4e4cc; text-shadow:0 1px 5px rgba(0,0,0,.24); }
+.site-navbar .site-brand-role { color:rgba(244,228,204,.88); }
+.site-navbar.is-scrolled .site-brand-name { color:#1e3a32; text-shadow:none; }
+.site-navbar.is-scrolled .site-brand-role { color:rgba(30,58,50,.78); }
+.site-footer { border-top:1px solid rgba(212,163,115,.3); background:#1e3a32; color:#f4e4cc; }
+.site-footer-inner { display:grid; width:min(1280px,100%); min-height:78px; grid-template-columns:minmax(190px,.8fr) minmax(0,1fr) auto auto; align-items:center; gap:12px; margin:0 auto; padding:12px 24px; }
+.site-footer-brand { display:flex; min-width:0; align-items:center; gap:9px; color:#f4e4cc; text-decoration:none; }
+.site-footer-brand-image { position:relative; width:36px; height:36px; flex:none; overflow:hidden; border:1px solid rgba(212,163,115,.5); border-radius:8px; background:#17352a; }
+.site-footer-brand-image img { object-fit:cover; }
+.site-footer-brand-name { display:block; color:#fff; font-family:var(--font-space-grotesk),sans-serif; font-size:12px; font-weight:750; }
+.site-footer-brand-role { display:block; margin-top:2px; color:rgba(244,228,204,.72); font-size:9px; font-weight:650; }
+.site-footer-nav { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:2px; }
+.site-footer-nav a { display:inline-flex; min-height:32px; align-items:center; padding:0 8px; border-radius:5px; color:rgba(244,228,204,.78); font-size:10px; font-weight:700; text-decoration:none; transition:background .18s ease,color .18s ease; }
+.site-footer-nav a:hover { background:rgba(244,228,204,.09); color:#fff; }
+.site-footer-socials { display:flex; align-items:center; gap:5px; }
+.site-footer-socials a { display:grid; width:32px; height:32px; place-items:center; border:1px solid rgba(244,228,204,.2); border-radius:6px; color:#f4e4cc; transition:border-color .18s ease,background .18s ease,color .18s ease; }
+.site-footer-socials a:hover { border-color:#d4a373; background:#d4a373; color:#1e3a32; }
+.site-footer-copy { margin:0; color:rgba(244,228,204,.58); font-size:9px; font-weight:650; white-space:nowrap; }
+@media (max-width:900px) {
+  .site-footer-inner { grid-template-columns:minmax(0,1fr) auto; gap:10px 16px; }
+  .site-footer-nav { grid-column:1 / -1; grid-row:2; justify-content:flex-start; }
+  .site-footer-socials { grid-column:2; grid-row:1; }
+  .site-footer-copy { grid-column:1 / -1; grid-row:3; padding-top:8px; border-top:1px solid rgba(244,228,204,.12); }
+}
+@media (max-width:520px) {
+  .site-footer-inner { padding:12px 16px; }
+  .site-footer-nav { gap:0; }
+  .site-footer-nav a { min-height:30px; padding:0 6px; font-size:9px; }
+}
 @media (prefers-reduced-motion:reduce) {
   .portfolio-story .site-section,.portfolio-story.motion-ready .site-section:not(.is-visible) { opacity:1; transform:none; transition:none; }
   .portfolio-story .project-card,.portfolio-story .about-card,.portfolio-story .experience-card,.portfolio-story .certificate-card,.tv-scroll-cue,.tv-scroll-cue svg { transition:none; }
