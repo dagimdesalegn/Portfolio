@@ -847,14 +847,14 @@ html[data-room-mode="day"] .portfolio-story .site-section { background:linear-gr
 .portfolio-story .portfolio-action-secondary:hover { border-color:#1e3a32; background:#1e3a32; color:#fff !important; }
 .portfolio-story .site-section input,
 .portfolio-story .site-section textarea { color:#1a1a1a; }
-.skills-globe { position:relative; width:min(100%,900px); height:clamp(340px,52vw,580px); margin:4px auto 0; overflow:hidden; pointer-events:none; }
+.skills-globe { position:relative; width:min(100%,900px); height:clamp(400px,48vw,580px); margin:4px auto 0; overflow:hidden; pointer-events:none; }
 .skills-globe canvas { display:block; width:100% !important; height:100% !important; }
 .skills-globe-empty { display:grid; min-height:150px; place-items:center; color:rgba(26,26,26,.58); font-size:13px; }
 @media (max-width:860px) {
-  .skills-globe { height:clamp(320px,96vw,460px); }
+  .skills-globe { height:clamp(380px,58vw,520px); }
 }
 @media (max-width:767px) {
-  .skills-globe { height:clamp(320px,96vw,460px); }
+  .skills-globe { height:clamp(380px,108vw,470px); }
 }
 @media (prefers-reduced-motion:reduce) {
   .site-sidebar,.site-sidebar-toggle,.site-sidebar-link,.portfolio-story .portfolio-action { transition:none; }

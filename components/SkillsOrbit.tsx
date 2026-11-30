@@ -49,7 +49,7 @@ function SkillSatellite({ skill, index, total, ring, reducedMotion }: { skill: O
   const satellite = useRef<THREE.Group>(null);
   const [texture, setTexture] = useState<THREE.Texture | null>(null);
   const angle = (index / Math.max(1, total)) * Math.PI * 2;
-  const radius = ring === 0 ? 2.02 : ring === 1 ? 2.24 : 2.45;
+  const radius = ring === 0 ? 1.96 : ring === 1 ? 2.12 : 2.3;
 
   useEffect(() => {
     if (!skill.icon) return;
@@ -75,13 +75,16 @@ function SkillSatellite({ skill, index, total, ring, reducedMotion }: { skill: O
 
   return (
     <group ref={satellite}>
-      <mesh>
-        <sphereGeometry args={[0.11, 16, 12]} />
-        <meshStandardMaterial color="#edc58e" emissive="#ad7440" emissiveIntensity={0.16} roughness={0.36} metalness={0.38} />
-      </mesh>
-      {texture && <sprite scale={[0.24, 0.24, 1]}>
-        <spriteMaterial map={texture} transparent depthWrite={false} toneMapped={false} />
-      </sprite>}
+      {texture ? (
+        <sprite scale={[0.4, 0.4, 1]} renderOrder={2}>
+          <spriteMaterial map={texture} transparent depthWrite={false} toneMapped={false} />
+        </sprite>
+      ) : (
+        <mesh>
+          <sphereGeometry args={[0.11, 16, 12]} />
+          <meshStandardMaterial color="#edc58e" emissive="#ad7440" emissiveIntensity={0.16} roughness={0.36} metalness={0.38} />
+        </mesh>
+      )}
     </group>
   );
 }
@@ -106,11 +109,20 @@ function SatelliteOrbit({ skills, ring, reducedMotion }: { skills: OrbitSkill[];
 }
 
 function GlobeCamera({ reducedMotion }: { reducedMotion: boolean }) {
-  const { camera } = useThree();
+  const { camera, size } = useThree();
+  const portrait = size.width < size.height;
+  const baseDistance = portrait ? 7.1 : 6.35;
+
+  useEffect(() => {
+    if (!(camera instanceof THREE.PerspectiveCamera)) return;
+    camera.position.set(0, 0.1, baseDistance);
+    camera.fov = portrait ? 48 : 44;
+    camera.updateProjectionMatrix();
+  }, [baseDistance, camera, portrait]);
 
   useFrame((state, delta) => {
     if (reducedMotion) return;
-    const targetDistance = 6.1 + Math.sin(state.clock.elapsedTime * 0.24) * 0.12;
+    const targetDistance = baseDistance + Math.sin(state.clock.elapsedTime * 0.24) * 0.12;
     camera.position.z += (targetDistance - camera.position.z) * (1 - Math.exp(-1.8 * delta));
     camera.lookAt(0, 0, 0);
   });
@@ -141,7 +153,7 @@ function StarField() {
 
 export default function SkillsOrbit({ skills, reducedMotion }: { skills: OrbitSkill[]; reducedMotion: boolean }) {
   return (
-    <Canvas camera={{ position: [0, 0.1, 6.1], fov: 38 }} dpr={[1, 1.35]} gl={{ alpha: true, antialias: true, powerPreference: "low-power" }} frameloop={reducedMotion ? "demand" : "always"}>
+    <Canvas camera={{ position: [0, 0.1, 6.35], fov: 44 }} dpr={[1, 1.35]} gl={{ alpha: true, antialias: true, powerPreference: "low-power" }} frameloop={reducedMotion ? "demand" : "always"}>
       <GlobeCamera reducedMotion={reducedMotion} />
       <ambientLight intensity={0.8} />
       <directionalLight position={[3, 4, 5]} intensity={1.8} color="#fff0d6" />
