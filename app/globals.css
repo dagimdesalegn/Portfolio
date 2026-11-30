@@ -700,6 +700,18 @@ html[data-room-mode="day"] body { background: #f9f6f0; }
 .admin-tv-preview-skills > span { color:rgba(30,58,50,.54); font-size:8px; font-weight:850; letter-spacing:.14em; }
 .admin-tv-preview-skills > div { display:flex; flex-wrap:wrap; gap:6px; }
 .admin-tv-preview-skills b { padding:5px 8px; border:1px solid rgba(30,58,50,.13); border-radius:5px; background:rgba(30,58,50,.055); color:#1e3a32; font-size:9px; font-weight:700; }
+.admin-skill-picker { display:flex; min-height:46px; flex-wrap:wrap; align-items:center; gap:7px; padding:7px 9px; border:1px solid rgba(30,58,50,.15); border-radius:6px; background:#fff; }
+.admin-skill-picker:focus-within { border-color:#1e3a32; box-shadow:0 0 0 3px rgba(30,58,50,.09); }
+.admin-skill-chip { display:inline-flex; min-height:28px; align-items:center; gap:6px; padding:0 7px 0 9px; border:1px solid rgba(30,58,50,.15); border-radius:5px; background:#f0f4f0; color:#1e3a32; font-size:10px; font-weight:750; }
+.admin-skill-chip button { display:grid; width:19px; height:19px; place-items:center; border:0; border-radius:4px; background:transparent; color:rgba(30,58,50,.62); cursor:pointer; }
+.admin-skill-chip button:hover { background:rgba(185,92,66,.1); color:#a64d37; }
+.admin-skill-input { min-width:150px; min-height:30px; flex:1; border:0; outline:0; background:transparent; color:#1a1a1a; font-size:11px; }
+.admin-skill-input::placeholder { color:rgba(26,26,26,.42); }
+.admin-skill-suggestions { position:absolute; z-index:20; display:grid; width:min(340px,calc(100% - 24px)); max-height:240px; overflow:auto; margin-top:4px; padding:5px; border:1px solid rgba(30,58,50,.14); border-radius:7px; background:#fff; box-shadow:0 14px 32px rgba(30,58,50,.16); }
+.admin-skills-field { position:relative; }
+.admin-skill-suggestions button { display:flex; min-height:35px; align-items:center; justify-content:space-between; padding:0 9px; border:0; border-radius:4px; background:transparent; color:#1e3a32; cursor:pointer; font-size:11px; font-weight:650; text-align:left; }
+.admin-skill-suggestions button:hover,.admin-skill-suggestions button.is-active { background:#edf3ee; color:#1e3a32; }
+.admin-skills-hint { display:block; margin-top:5px; color:rgba(26,26,26,.52); font-size:9px; line-height:1.5; }
 @media (max-width:620px) {
   .smart-tv-page { min-height:100svh; }
   .tv-control-remote { top:50%; right:8px; bottom:auto; left:auto; width:128px; max-height:calc(100svh - 16px); gap:5px; padding:7px 6px; transform:translateY(-50%); border-radius:20px; background:linear-gradient(160deg,#242a26,#111714 46%,#202621); }

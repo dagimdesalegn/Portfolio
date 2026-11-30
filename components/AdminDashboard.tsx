@@ -50,6 +50,10 @@ const tabs: { id: AdminTab; label: string; icon: typeof BriefcaseBusiness }[] = 
   { id: "about", label: "About", icon: FileText },
 ];
 
+const skillSuggestions = [
+  "AWS", "Azure", "C", "C#", "C++", "CSS", "Django", "Docker", "Express", "FastAPI", "Figma", "Firebase", "Flask", "Git", "GitHub", "Go", "HTML", "Java", "JavaScript", "Laravel", "Linux", "MongoDB", "MySQL", "NestJS", "Next.js", "Node.js", "PHP", "PostgreSQL", "Python", "PyTorch", "React", "Rust", "Supabase", "Tailwind CSS", "TensorFlow", "Three.js", "TypeScript", "Vue.js",
+];
+
 function normalizeContent(value: Partial<SiteContent>): SiteContent {
   return {
     ...emptyContent,
@@ -370,7 +374,7 @@ export default function AdminDashboard() {
                   <label className="admin-upload-field"><span><ImagePlus size={17} /> Replace TV wallpaper</span><small>{uploadingId === "hero" ? "Uploading..." : "JPG, PNG or WebP, up to 5 MB"}</small><input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploadingId === "hero"} onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadPortfolioAsset(file, "hero"); event.currentTarget.value = ""; }} /></label>
                   <Field label="CV URL" value={content.portfolio?.cvUrl || ""} onChange={(value) => updatePortfolio({ cvUrl: value })} placeholder="/assets/resume/your-cv.pdf" />
                   <label className="admin-upload-field"><span><FileText size={17} /> Upload CV PDF</span><small>{uploadingId === "resume" ? "Uploading..." : "PDF, up to 10 MB"}</small><input type="file" accept="application/pdf,.pdf" disabled={uploadingId === "resume"} onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadPortfolioAsset(file, "resume"); event.currentTarget.value = ""; }} /></label>
-                  <TextAreaField label="Skills for TV channel 02" value={(content.portfolio?.skills || []).join(", ")} onChange={(value) => updatePortfolio({ skills: value.split(",").map((skill) => skill.trim()).filter(Boolean) })} placeholder="TypeScript, React, Next.js..." rows={3} />
+                  <SkillsPicker skills={content.portfolio?.skills ?? []} onChange={(skills) => updatePortfolio({ skills })} />
                   <div className="admin-tv-preview-skills"><span>ON-SCREEN SKILLS</span><div>{(content.portfolio?.skills || []).filter(Boolean).map((skill) => <b key={skill}>{skill}</b>)}</div></div>
                 </div>
               </div>
@@ -495,6 +499,104 @@ function Field({ label, value, onChange, placeholder, type = "text", wide = fals
 
 function TextAreaField({ label, value, onChange, placeholder, rows, wide = false }: { label: string; value: string; onChange: (value: string) => void; placeholder?: string; rows: number; wide?: boolean }) {
   return <label className={`admin-field ${wide ? "admin-field-wide" : ""}`}><span>{label}</span><textarea rows={rows} value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} className="admin-input admin-textarea" /></label>;
+}
+
+function SkillsPicker({ skills, onChange }: { skills: string[]; onChange: (skills: string[]) => void }) {
+  const [query, setQuery] = useState("");
+  const [activeIndex, setActiveIndex] = useState(0);
+  const normalizedQuery = query.trim().toLowerCase();
+  const suggestions = normalizedQuery.length < 2
+    ? []
+    : skillSuggestions
+      .filter((skill) => skill.toLowerCase().includes(normalizedQuery) && !skills.some((current) => current.toLowerCase() === skill.toLowerCase()))
+      .slice(0, 7);
+
+  function addSkills(values: string[]) {
+    const knownSkills = new Set(skills.map((skill) => skill.trim().toLowerCase()));
+    const additions = values.map((skill) => skill.trim()).filter((skill) => {
+      const key = skill.toLowerCase();
+      if (!key || knownSkills.has(key)) return false;
+      knownSkills.add(key);
+      return true;
+    });
+    if (additions.length) onChange([...skills, ...additions]);
+  }
+
+  function chooseSkill(skill: string) {
+    addSkills([skill]);
+    setQuery("");
+    setActiveIndex(0);
+  }
+
+  function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "ArrowDown" && suggestions.length) {
+      event.preventDefault();
+      setActiveIndex((index) => (index + 1) % suggestions.length);
+    } else if (event.key === "ArrowUp" && suggestions.length) {
+      event.preventDefault();
+      setActiveIndex((index) => (index - 1 + suggestions.length) % suggestions.length);
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      chooseSkill(suggestions[activeIndex] ?? query);
+    } else if (event.key === ",") {
+      event.preventDefault();
+      addSkills(query.split(","));
+      setQuery("");
+      setActiveIndex(0);
+    } else if (event.key === "Backspace" && !query && skills.length) {
+      onChange(skills.slice(0, -1));
+    }
+  }
+
+  function handleInput(value: string) {
+    const pieces = value.split(",");
+    if (pieces.length > 1) {
+      addSkills(pieces.slice(0, -1));
+      setQuery(pieces[pieces.length - 1].trimStart());
+    } else {
+      setQuery(value);
+    }
+    setActiveIndex(0);
+  }
+
+  return (
+    <div className="admin-field admin-skills-field">
+      <label htmlFor="portfolio-skills-input"><span>Portfolio skills</span></label>
+      <div className="admin-skill-picker">
+        {skills.map((skill) => (
+          <span className="admin-skill-chip" key={skill}>
+            {skill}
+            <button type="button" onClick={() => onChange(skills.filter((current) => current !== skill))} aria-label={`Remove ${skill}`}><X size={12} /></button>
+          </span>
+        ))}
+        <input
+          id="portfolio-skills-input"
+          type="text"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={suggestions.length > 0}
+          aria-controls="portfolio-skills-suggestions"
+          aria-activedescendant={suggestions.length ? `portfolio-skill-option-${activeIndex}` : undefined}
+          value={query}
+          onChange={(event) => handleInput(event.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder={skills.length ? "Add another skill..." : "Type py to find Python, then select"}
+          className="admin-skill-input"
+          autoComplete="off"
+        />
+      </div>
+      {suggestions.length > 0 && (
+        <div id="portfolio-skills-suggestions" className="admin-skill-suggestions" role="listbox" aria-label="Skill suggestions">
+          {suggestions.map((skill, index) => (
+            <button id={`portfolio-skill-option-${index}`} key={skill} type="button" role="option" aria-selected={index === activeIndex} className={index === activeIndex ? "is-active" : ""} onMouseDown={(event) => event.preventDefault()} onClick={() => chooseSkill(skill)}>
+              <span>{skill}</span><Plus size={13} />
+            </button>
+          ))}
+        </div>
+      )}
+      <small className="admin-skills-hint">Select a suggestion, press Enter, or separate multiple skills with commas.</small>
+    </div>
+  );
 }
 
 function NoticeView({ notice }: { notice: Exclude<Notice, null> }) {
