@@ -1534,3 +1534,157 @@ html[data-room-mode="day"] .portfolio-story .site-section { background:linear-gr
 @media (prefers-reduced-motion:reduce) {
   .skill-galaxy-core,.skill-galaxy-earth img,.skill-planet,.skill-planet-orbit,.skill-galaxy-orbit { animation:none; }
 }
+
+/* ===== Final mobile-safe skills constellation ===== */
+.skill-galaxy {
+  min-height: 760px;
+  padding: 24px 20px 54px;
+}
+.skill-galaxy-skill-row {
+  position: absolute;
+  left: 50%;
+  z-index: 5;
+  width: min(100%, 980px);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  transform: translateX(-50%);
+}
+.skill-galaxy-skill-row-top { top: 12px; }
+.skill-galaxy-skill-row-bottom { bottom: 42px; }
+.skill-galaxy-skill-row .skill-planet { min-height: 82px; }
+.skill-galaxy-core { top: 50%; z-index: 2; }
+.skill-galaxy-orbit-a { top: 50%; }
+.skill-galaxy-orbit-b { top: 50%; }
+.skill-galaxy-orbit-c { top: 50%; }
+
+@media (max-width: 900px) {
+  .skill-galaxy { min-height: 780px; }
+  .skill-galaxy-skill-row { grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 680px); }
+  .skill-galaxy-skill-row-top { top: 18px; }
+  .skill-galaxy-skill-row-bottom { bottom: 42px; }
+}
+
+@media (max-width: 767px) {
+  .skill-galaxy {
+    min-height: 860px;
+    padding: 0 10px;
+    overflow: hidden;
+  }
+  .skill-galaxy-skill-row {
+    position: absolute;
+    left: 50%;
+    width: calc(100% - 20px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 10px;
+    transform: translateX(-50%);
+  }
+  .skill-galaxy-skill-row-top { top: 12px; }
+  .skill-galaxy-skill-row-bottom { bottom: 18px; }
+  .skill-galaxy-skill-row .skill-planet { min-height: 62px; }
+  .skill-galaxy-skill-row .skill-planet-card {
+    min-height: 58px;
+    padding: 7px 8px;
+    border-radius: 15px;
+  }
+  .skill-galaxy-skill-row .skill-orbit-icon { width: 30px; height: 30px; border-radius: 9px; }
+  .skill-galaxy-skill-row .skill-orbit-icon img { width: 19px; height: 19px; }
+  .skill-galaxy-skill-row .skill-planet-name { font-size: 9px; }
+  .skill-galaxy-skill-row .skill-planet-status { font-size: 5.5px; }
+  .skill-galaxy-core { top: 50%; width: 154px; height: 154px; }
+  .skill-galaxy-earth { width: 112px; height: 112px; }
+  .skill-galaxy-core-label { bottom: -2px; font-size: 6px; }
+  .skill-galaxy-orbit-a { width: 250px; height: 126px; top: 50%; }
+  .skill-galaxy-orbit-b { width: 370px; height: 188px; top: 50%; }
+  .skill-galaxy-orbit-c { width: 500px; height: 255px; top: 50%; }
+  .skill-galaxy-motion-label { bottom: 2px; font-size: 6px; }
+
+  /* Footer: brand first, then two clean columns — socials left, navigation right. */
+  .site-footer-inner {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 22px 18px;
+    padding: 34px 22px 26px;
+  }
+  .site-footer-brand {
+    grid-column: 1 / -1;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px;
+  }
+  .site-footer-socials {
+    grid-column: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 9px;
+  }
+  .site-footer-socials::before {
+    content: "CONNECT";
+    margin-bottom: 2px;
+    color: rgba(244,228,204,.52);
+    font: 800 8px/1 var(--font-space-grotesk), sans-serif;
+    letter-spacing: .18em;
+  }
+  .site-footer-socials a {
+    width: 100%;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 0 12px;
+    box-sizing: border-box;
+    border-radius: 12px;
+  }
+  .site-footer-socials a::after {
+    font-size: 9px;
+    font-weight: 800;
+    color: rgba(244,228,204,.75);
+  }
+  .site-footer-socials a:nth-child(1)::after { content: "GitHub"; }
+  .site-footer-socials a:nth-child(2)::after { content: "LinkedIn"; }
+  .site-footer-socials a:nth-child(3)::after { content: "Telegram"; }
+  .site-footer-socials a:nth-child(4)::after { content: "X"; }
+  .site-footer-socials a:nth-child(5)::after { content: "Instagram"; }
+  .site-footer-nav {
+    grid-column: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 9px;
+  }
+  .site-footer-nav::before {
+    content: "NAVIGATION";
+    margin-bottom: 2px;
+    color: rgba(244,228,204,.52);
+    font: 800 8px/1 var(--font-space-grotesk), sans-serif;
+    letter-spacing: .18em;
+  }
+  .site-footer-nav a {
+    width: 100%;
+    min-height: 43px;
+    justify-content: flex-start;
+    padding: 0 12px;
+    box-sizing: border-box;
+    border-radius: 12px;
+    font-size: 9px;
+  }
+  .site-footer-copy {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin: 2px 0 0;
+    padding-top: 17px;
+    text-align: center;
+    white-space: normal;
+    line-height: 1.6;
+  }
+}
+
+@media (max-width: 360px) {
+  .skill-galaxy { min-height: 900px; }
+  .skill-galaxy-skill-row { gap: 8px; }
+  .skill-galaxy-skill-row .skill-planet-card { padding: 6px; }
+  .skill-galaxy-skill-row .skill-planet-name { font-size: 8px; }
+  .site-footer-inner { grid-template-columns: 1fr 1fr; padding-left: 16px; padding-right: 16px; gap: 16px 12px; }
+}
