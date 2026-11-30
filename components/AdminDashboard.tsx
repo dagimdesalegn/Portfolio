@@ -13,11 +13,13 @@ import {
   ImagePlus,
   LogOut,
   Mail,
+  Menu,
   MonitorPlay,
   Plus,
   Save,
   ShieldCheck,
   Trash2,
+  X,
 } from "lucide-react";
 import type { Certificate, Experience, PortfolioSettings, SiteContent } from "@/lib/content";
 
@@ -66,6 +68,7 @@ export default function AdminDashboard() {
   const [content, setContent] = useState<SiteContent>(emptyContent);
   const [messages, setMessages] = useState<AdminMessage[]>([]);
   const [tab, setTab] = useState<AdminTab>("experience");
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
   const [busy, setBusy] = useState<"login" | "save" | "logout" | null>(null);
   const [uploadingId, setUploadingId] = useState<string | null>(null);
@@ -312,11 +315,16 @@ export default function AdminDashboard() {
     <main className="admin-shell admin-dashboard-shell">
       <div className="admin-dashboard-layout">
         <aside className="admin-sidebar">
-          <a href="/" className="admin-brand-link"><span className="admin-logo"><ShieldCheck size={21} /></span><span>Dagim Desalegn<small>Portfolio studio</small></span></a>
+          <div className="admin-sidebar-head">
+            <a href="/" className="admin-brand-link"><span className="admin-logo"><ShieldCheck size={21} /></span><span>Dagim Desalegn<small>Portfolio studio</small></span></a>
+            <button type="button" className="admin-mobile-toggle" aria-label={mobileNavOpen ? "Close admin navigation" : "Open admin navigation"} aria-expanded={mobileNavOpen} aria-controls="admin-section-nav" onClick={() => setMobileNavOpen((open) => !open)}>
+              {mobileNavOpen ? <X size={19} /> : <Menu size={19} />}
+            </button>
+          </div>
           <p className="admin-nav-label">Workspace</p>
-          <nav className="admin-nav" aria-label="Admin sections">
+          <nav id="admin-section-nav" className={`admin-nav ${mobileNavOpen ? "admin-nav-open" : ""}`} aria-label="Admin sections">
             {tabs.map(({ id, label, icon: Icon }) => (
-              <button key={id} type="button" onClick={() => setTab(id)} className={`admin-nav-item ${tab === id ? "admin-nav-item-active" : ""}`} aria-current={tab === id ? "page" : undefined}>
+              <button key={id} type="button" onClick={() => { setTab(id); setMobileNavOpen(false); }} className={`admin-nav-item ${tab === id ? "admin-nav-item-active" : ""}`} aria-current={tab === id ? "page" : undefined}>
                 <Icon size={17} /><span>{label}</span>{id === "messages" && messages.length > 0 && <b>{messages.length}</b>}
               </button>
             ))}
