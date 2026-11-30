@@ -52,8 +52,8 @@ export default function Projects({ projects }: { projects: GithubProject[] }) {
       ) : (
         <div className="mx-auto grid max-w-6xl auto-rows-[minmax(250px,auto)] grid-cols-1 gap-5 px-5 md:grid-cols-2 lg:grid-cols-3 sm:px-7">
           {projects.map((project, index) => (
-            <article key={project.id} className={`${index % 5 === 0 ? "md:col-span-2" : ""} project-card group relative flex min-h-[280px] flex-col overflow-hidden rounded-[2rem] border border-habesha-gold/30 bg-white/80 p-4 shadow-tibeb backdrop-blur transition duration-300 hover:-translate-y-1.5 hover:border-terracotta/50 hover:shadow-[0_24px_70px_rgba(30,58,50,.14)] sm:p-5`}>
-              <div className="relative aspect-[16/9] overflow-hidden rounded-[1.35rem] border border-habesha-gold/20 bg-white">
+            <article key={project.id} className={`${index % 5 === 0 ? "md:col-span-2" : ""} project-card group relative flex min-h-[280px] flex-col overflow-hidden rounded-xl border border-habesha-gold/30 bg-white/80 p-4 shadow-tibeb backdrop-blur transition duration-300 hover:-translate-y-1.5 hover:border-terracotta/50 hover:shadow-[0_24px_70px_rgba(30,58,50,.14)] sm:p-5`}>
+              <div className="relative aspect-[16/9] overflow-hidden rounded-lg border border-habesha-gold/20 bg-white">
                 <ProjectPreview project={project} />
                 <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-adwa-green/55 to-transparent" />
                 <span className="absolute bottom-3 left-3 rounded-full border border-white/30 bg-adwa-green/85 px-3 py-1 text-[10px] font-bold uppercase tracking-[.15em] text-white">Live preview</span>

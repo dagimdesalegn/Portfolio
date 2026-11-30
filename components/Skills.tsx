@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { Code2 } from "lucide-react";
 
 const SkillsOrbit = dynamic(() => import("@/components/SkillsOrbit"), { ssr: false });
 
@@ -55,14 +54,6 @@ function getSkillIcon(skill: string) {
   return path ? `https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/${path}` : null;
 }
 
-function SkillLogo({ skill }: { skill: string }) {
-  const [failed, setFailed] = useState(false);
-  const src = getSkillIcon(skill);
-
-  if (!src || failed) return <Code2 aria-hidden="true" size={26} strokeWidth={1.7} />;
-  return <img src={src} alt="" loading="lazy" onError={() => setFailed(true)} />;
-}
-
 export default function Skills({ skills }: { skills: string[] }) {
   const orbitElement = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
@@ -91,26 +82,22 @@ export default function Skills({ skills }: { skills: string[] }) {
     <section id="skills" className="site-section site-section-skills relative overflow-hidden py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-5 sm:px-7">
         <header className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-terracotta">Tools of the trade</p>
-          <h2 className="mt-2 font-heading text-3xl font-bold text-adwa-green sm:text-4xl">Skills & technologies</h2>
-          <p className="mt-3 text-sm leading-7 text-foreground/65">Technologies used across my projects and experience.</p>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-terracotta">Global toolkit</p>
+          <h2 className="mt-2 font-heading text-3xl font-bold text-adwa-green sm:text-4xl">Skills in orbit</h2>
+          <p className="mt-3 text-sm leading-7 text-foreground/65">A living map of the technologies I work with.</p>
         </header>
 
-        <div ref={orbitElement} className="skills-orbit" aria-hidden="true">
-          {visible && <SkillsOrbit reducedMotion={reducedMotion} />}
-        </div>
-
         {skills.length ? (
-          <ul className="skills-grid">
-            {skills.map((skill) => (
-              <li className="skill-tile" key={skill}>
-                <span className="skill-logo"><SkillLogo skill={skill} /></span>
-                <span className="skill-name">{skill}</span>
-              </li>
-            ))}
-          </ul>
+          <>
+            <div ref={orbitElement} className="skills-globe" aria-hidden="true">
+              {visible && <SkillsOrbit skills={skills.map((name) => ({ name, icon: getSkillIcon(name) }))} reducedMotion={reducedMotion} />}
+            </div>
+            <ul className="sr-only" aria-label="Skills included in the globe">
+              {skills.map((skill) => <li key={skill}>{skill}</li>)}
+            </ul>
+          </>
         ) : (
-          <p className="mt-6 text-center text-sm text-foreground/65">No skills have been added yet.</p>
+          <div className="skills-globe-empty" aria-live="polite">No skills have been added yet.</div>
         )}
       </div>
     </section>

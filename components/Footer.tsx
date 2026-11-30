@@ -1,9 +1,10 @@
 import Image from "next/image";
-import { Github, Instagram, Linkedin, Twitter } from "lucide-react";
+import { Github, Instagram, Linkedin, Send, Twitter } from "lucide-react";
 
 const socials = [
   { label: "GitHub", href: "https://github.com/dagimdesalegn", icon: Github },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/dagimdesu/", icon: Linkedin },
+  { label: "Telegram", href: "https://t.me/dagimdesalegn", icon: Send },
   { label: "X", href: "https://x.com/dagim__desalegn/", icon: Twitter },
   { label: "Instagram", href: "https://www.instagram.com/dagiiyo/", icon: Instagram },
 ];

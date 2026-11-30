@@ -35,10 +35,10 @@ export default function About({
             ))}
           </div>
 
-          <div className="mt-8 flex items-center gap-2 text-sm font-semibold text-adwa-green">
-            <span>More about me</span>
+          <a href="https://www.linkedin.com/in/dagimdesu/" target="_blank" rel="noreferrer" className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-adwa-green transition hover:text-terracotta">
+            Connect on LinkedIn
             <ArrowUpRight className="h-4 w-4" />
-          </div>
+          </a>
         </div>
       </div>
     </section>

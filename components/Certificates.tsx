@@ -25,6 +25,19 @@ function CertificatePreview({ item }: { item: Certificate }) {
     className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" />;
 }
 
+function CertificateArtwork({ item }: { item: Certificate }) {
+  const artwork = (
+    <div className="relative aspect-[4/3] overflow-hidden bg-adwa-green">
+      <CertificatePreview item={item} />
+      <span className="absolute left-4 top-4 grid h-10 w-10 place-items-center rounded-xl border border-white/30 bg-adwa-green text-habesha-gold shadow-lg"><Award size={17}/></span>
+      {item.credentialUrl && <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full border border-white/30 bg-black/40 px-3 py-1.5 text-[10px] font-black text-white backdrop-blur"><ShieldCheck size={12}/> Verify</span>}
+    </div>
+  );
+
+  if (!item.credentialUrl && !item.imageUrl) return artwork;
+  return <a href={item.credentialUrl || item.imageUrl} target="_blank" rel="noreferrer" className="block">{artwork}</a>;
+}
+
 export default function Certificates({ items }: { items: Certificate[] }) {
   return (
     <section id="certificates" className="site-section site-section-certificates relative overflow-hidden py-20 sm:py-28">
@@ -42,14 +55,8 @@ export default function Certificates({ items }: { items: Certificate[] }) {
       ) : (
         <div className="mx-auto grid max-w-6xl gap-5 px-5 sm:grid-cols-2 lg:grid-cols-3 sm:px-7">
           {items.map(item => (
-            <article key={item.id} className="certificate-card group overflow-hidden rounded-[2rem] border border-habesha-gold/30 bg-white/85 shadow-tibeb backdrop-blur">
-              <a href={item.credentialUrl || item.imageUrl || "#"} target="_blank" rel="noreferrer" className="block">
-                <div className="relative aspect-[4/3] overflow-hidden bg-adwa-green">
-                  <CertificatePreview item={item} />
-                  <span className="absolute left-4 top-4 grid h-10 w-10 place-items-center rounded-xl border border-white/30 bg-adwa-green text-habesha-gold shadow-lg"><Award size={17}/></span>
-                  {item.credentialUrl && <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full border border-white/30 bg-black/40 px-3 py-1.5 text-[10px] font-black text-white backdrop-blur"><ShieldCheck size={12}/> Verify</span>}
-                </div>
-              </a>
+            <article key={item.id} className="certificate-card group overflow-hidden rounded-xl border border-habesha-gold/30 bg-white/85 shadow-tibeb backdrop-blur">
+              <CertificateArtwork item={item} />
               <div className="border-t border-habesha-gold/20 p-5 sm:p-6">
                 <p className="text-[10px] font-black uppercase tracking-[.18em] text-terracotta">{item.issuer || "Credential"}</p>
                 <div className="mt-1 flex items-start justify-between gap-3">

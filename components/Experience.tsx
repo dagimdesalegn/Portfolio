@@ -21,8 +21,8 @@ export default function Experience({ items }: { items: ExperienceItem[] }) {
       ) : (
         <div className="relative mx-auto grid max-w-6xl gap-5 px-5 lg:grid-cols-2 sm:px-7">
           {items.map((item, index) => (
-            <article key={item.id} className="experience-card card-lift group relative rounded-[2rem] border border-habesha-gold/30 bg-white/80 p-1 shadow-tibeb backdrop-blur" style={{ animationDelay: `${index * 90}ms` }}>
-              <div className="tibeb-grid h-full rounded-[1.75rem] bg-background/90 p-6 sm:p-8">
+            <article key={item.id} className="experience-card card-lift group relative rounded-xl border border-habesha-gold/30 bg-white/80 p-1 shadow-tibeb backdrop-blur" style={{ animationDelay: `${index * 90}ms` }}>
+              <div className="tibeb-grid h-full rounded-lg bg-background/90 p-6 sm:p-8">
                 <div className="flex items-start justify-between gap-4">
                   <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-adwa-green text-habesha-gold shadow-sm">
                     <BriefcaseBusiness size={20}/>

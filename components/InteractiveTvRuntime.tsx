@@ -59,6 +59,7 @@ const channels: { id: TvChannel; label: string; number: string }[] = [
 const socialLinks: SocialLink[] = [
   { label: "GitHub", href: "github.com/dagimdesalegn" },
   { label: "LinkedIn", href: "linkedin.com/in/dagimdesu" },
+  { label: "Telegram", href: "t.me/dagimdesalegn" },
   { label: "X", href: "x.com/dagim__desalegn" },
   { label: "Instagram", href: "instagram.com/dagiiyo" },
 ];

@@ -839,22 +839,15 @@ html[data-room-mode="day"] .portfolio-story .site-section { background:linear-gr
 .portfolio-story .portfolio-action-secondary:hover { border-color:#1e3a32; background:#1e3a32; color:#fff !important; }
 .portfolio-story .site-section input,
 .portfolio-story .site-section textarea { color:#1a1a1a; }
-.skills-orbit { position:relative; width:min(100%,520px); height:220px; margin:4px auto -4px; pointer-events:none; }
-.skills-orbit canvas { display:block; width:100% !important; height:100% !important; }
-.skills-grid { display:grid; max-width:1080px; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:0 auto; padding:0; perspective:1200px; list-style:none; }
-.skill-tile { display:flex; min-width:0; min-height:82px; align-items:center; gap:13px; padding:14px; border:1px solid rgba(30,58,50,.12); border-radius:12px; background:rgba(255,255,255,.92); box-shadow:0 10px 24px rgba(30,58,50,.055); color:#1e3a32; transform-style:preserve-3d; transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s ease,border-color .28s ease; }
-.skill-logo { display:grid; width:46px; height:46px; flex:none; place-items:center; border:1px solid rgba(212,163,115,.28); border-radius:10px; background:#f7f3ea; color:#1e3a32; }
-.skill-logo img { width:27px; height:27px; object-fit:contain; }
-.skill-name { min-width:0; overflow-wrap:anywhere; color:#1e3a32 !important; font-size:13px; font-weight:750; line-height:1.35; }
-@media (hover:hover) and (prefers-reduced-motion:no-preference) {
-  .skill-tile:hover { transform:rotateX(4deg) rotateY(-5deg) translateY(-4px); border-color:rgba(185,92,66,.42); box-shadow:0 18px 34px rgba(30,58,50,.12); }
-}
+.skills-globe { position:relative; width:min(100%,900px); height:clamp(340px,52vw,580px); margin:4px auto 0; overflow:hidden; pointer-events:none; }
+.skills-globe canvas { display:block; width:100% !important; height:100% !important; }
+.skills-globe-empty { display:grid; min-height:150px; place-items:center; color:rgba(26,26,26,.58); font-size:13px; }
 @media (max-width:860px) {
-  .skills-orbit { height:180px; }
+  .skills-globe { height:clamp(320px,96vw,460px); }
 }
 @media (max-width:767px) {
-  .skills-orbit { height:180px; }
+  .skills-globe { height:clamp(320px,96vw,460px); }
 }
 @media (prefers-reduced-motion:reduce) {
-  .site-sidebar,.site-sidebar-toggle,.site-sidebar-link,.portfolio-story .portfolio-action,.skill-tile { transition:none; }
+  .site-sidebar,.site-sidebar-toggle,.site-sidebar-link,.portfolio-story .portfolio-action { transition:none; }
 }
