@@ -1,8 +1,16 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
-import { Award, BriefcaseBusiness, Code2, FolderGit2, House, MessageCircle, UserRound } from "lucide-react";
+import {
+  Award,
+  BriefcaseBusiness,
+  Code2,
+  FolderGit2,
+  House,
+  MessageCircle,
+  UserRound,
+} from "lucide-react";
 import { useEffect, useState } from "react";
+import { Menu, X } from "lucide-react";
 
 const links = [
   { href: "#top", label: "Home", icon: House },
@@ -16,46 +24,69 @@ const links = [
 
 export default function Navbar() {
   const [active, setActive] = useState("#top");
-  const [open, setOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const sections = links.map(({ href }) => document.querySelector(href)).filter(Boolean) as HTMLElement[];
+    const sections = links
+      .map(({ href }) => document.querySelector(href))
+      .filter(Boolean) as HTMLElement[];
+
     if (typeof IntersectionObserver === "undefined") return;
+
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries
           .filter((entry) => entry.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+
         if (visible) setActive(`#${visible.target.id}`);
       },
       { rootMargin: "-25% 0px -55% 0px", threshold: [0.05, 0.2, 0.5] },
     );
+
     sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    if (!open) return;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [open]);
+  const handleNavClick = () => setMobileOpen(false);
 
   return (
-    <aside className={`site-sidebar ${open ? "is-open" : ""}`} aria-label="Portfolio navigation">
-      <button type="button" aria-label={open ? "Close navigation" : "Open navigation"} aria-expanded={open} aria-controls="portfolio-sidebar-nav" onClick={() => setOpen((value) => !value)} className="site-sidebar-toggle">
-        {open ? <X size={20} /> : <Menu size={20} />}
+    <>
+      <button
+        type="button"
+        className="mobile-nav-toggle"
+        aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
+        aria-expanded={mobileOpen}
+        onClick={() => setMobileOpen((value) => !value)}
+      >
+        {mobileOpen ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}
       </button>
-      <nav id="portfolio-sidebar-nav" className="site-sidebar-nav" aria-label="Portfolio sections" aria-hidden={!open}>
-        {links.map(({ href, label, icon: Icon }) => (
-          <a key={href} href={href} tabIndex={open ? 0 : -1} onClick={() => setOpen(false)} className={`site-sidebar-link ${active === href ? "is-active" : ""}`} aria-current={active === href ? "location" : undefined}>
-            <Icon size={16} aria-hidden="true" />
-            <span>{label}</span>
-          </a>
-        ))}
-      </nav>
-    </aside>
+
+      {mobileOpen && <button type="button" className="mobile-nav-backdrop" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
+
+      <aside className={`site-sidebar ${mobileOpen ? "is-mobile-open" : ""}`} aria-label="Portfolio navigation">
+        <div className="site-sidebar-brand" aria-hidden="true">
+          <span className="site-sidebar-brand-mark">D</span>
+          <span className="site-sidebar-brand-line" />
+        </div>
+
+        <nav className="site-sidebar-nav" aria-label="Portfolio sections">
+          {links.map(({ href, label, icon: Icon }) => (
+            <a
+              key={href}
+              href={href}
+              onClick={handleNavClick}
+              className={`site-sidebar-link ${active === href ? "is-active" : ""}`}
+              aria-current={active === href ? "location" : undefined}
+            >
+              <span className="site-sidebar-icon">
+                <Icon size={17} aria-hidden="true" />
+              </span>
+              <span>{label}</span>
+            </a>
+          ))}
+        </nav>
+      </aside>
+    </>
   );
 }
