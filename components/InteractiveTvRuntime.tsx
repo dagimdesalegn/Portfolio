@@ -94,20 +94,16 @@ function wrapText(context: CanvasRenderingContext2D, text: string, x: number, y:
 }
 
 function getSkills(data: TvPortfolioData) {
-  const values = [
-    ...(data.portfolio?.skills ?? []),
-    ...data.projects.flatMap((project) => [project.language ?? "", ...project.topics]),
-    ...data.experience.flatMap((item) => item.technologies ?? []),
-  ];
-  return [...new Set(values.map((value) => value.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  return [...new Set((data.portfolio?.skills ?? []).map((value) => value.trim()).filter(Boolean))]
+    .sort((left, right) => left.localeCompare(right));
 }
 
 function pageCount(data: TvPortfolioData, channel: TvChannel) {
   if (channel === "about") return 1;
-  if (channel === "skills") return Math.max(1, Math.ceil(getSkills(data).length / 15));
-  if (channel === "projects") return Math.max(1, Math.ceil(data.projects.length / 2));
-  if (channel === "experience") return Math.max(1, Math.ceil(data.experience.length / 2));
-  if (channel === "certificates") return Math.max(1, Math.ceil(data.certificates.length / 2));
+  if (channel === "skills") return Math.max(1, Math.ceil(getSkills(data).length / 12));
+  if (channel === "projects") return Math.max(1, data.projects.length);
+  if (channel === "experience") return Math.max(1, data.experience.length);
+  if (channel === "certificates") return Math.max(1, data.certificates.length);
   return 1;
 }
 
@@ -185,6 +181,28 @@ function drawWallpaper(context: CanvasRenderingContext2D, image: HTMLImageElemen
   const width = image.naturalWidth * scale;
   const height = image.naturalHeight * scale;
   context.drawImage(image, (1024 - width) / 2, (576 - height) / 2, width, height);
+}
+
+function drawContainedImage(context: CanvasRenderingContext2D, image: HTMLImageElement | undefined, x: number, y: number, width: number, height: number, label: string) {
+  context.fillStyle = "#17231e";
+  context.fillRect(x, y, width, height);
+  context.strokeStyle = "rgba(218, 183, 124, .34)";
+  context.lineWidth = 1;
+  context.strokeRect(x + 0.5, y + 0.5, width - 1, height - 1);
+
+  if (!image?.naturalWidth || !image.naturalHeight) {
+    context.fillStyle = "#9bc7a8";
+    context.font = "700 12px Arial, sans-serif";
+    context.textAlign = "center";
+    context.fillText(label, x + width / 2, y + height / 2);
+    context.textAlign = "left";
+    return;
+  }
+
+  const scale = Math.min(width / image.naturalWidth, height / image.naturalHeight);
+  const imageWidth = image.naturalWidth * scale;
+  const imageHeight = image.naturalHeight * scale;
+  context.drawImage(image, x + (width - imageWidth) / 2, y + (height - imageHeight) / 2, imageWidth, imageHeight);
 }
 
 function drawRecord(context: CanvasRenderingContext2D, title: string, meta: string, body: string, y: number, accent: string) {
@@ -268,119 +286,143 @@ function drawPortfolioScreen(context: CanvasRenderingContext2D, props: ScreenPro
       context.fillText("DAGIM DESALEGN", target.x + 17, target.y + target.height - 23);
     }
   } else if (channel === "skills") {
-    const skills = getSkills(props.data).slice(page * 15, page * 15 + 15);
-    drawTitle(context, "Skills and tools", "Extracted from the published project topics and experience records");
+    const skills = getSkills(props.data).slice(page * 12, page * 12 + 12);
+    drawTitle(context, "Skills & technologies", "Configured skills from the portfolio");
     if (!skills.length) {
       drawRecord(context, "No skills listed", "", "No technology tags or experience tools are currently published.", 240, "#82bfa0");
     } else {
       skills.forEach((skill, index) => {
-        const column = index % 5;
-        const row = Math.floor(index / 5);
-        const x = 50 + column * 184;
-        const y = 225 + row * 96;
-        context.fillStyle = "rgba(142, 194, 158, .1)";
-        context.strokeStyle = "rgba(161, 206, 167, .3)";
+        const column = index % 3;
+        const row = Math.floor(index / 3);
+        const x = 48 + column * 310;
+        const y = 211 + row * 72;
+        context.fillStyle = "rgba(142, 194, 158, .09)";
+        context.strokeStyle = "rgba(161, 206, 167, .28)";
         context.beginPath();
-        context.roundRect(x, y, 164, 58, 8);
+        context.roundRect(x, y, 292, 58, 9);
         context.fill();
         context.stroke();
+        context.fillStyle = index % 2 ? "#d8ae79" : "#92c9a4";
+        context.beginPath();
+        context.arc(x + 27, y + 29, 15, 0, Math.PI * 2);
+        context.fill();
+        context.fillStyle = "#14221b";
+        context.font = "700 10px Arial, sans-serif";
+        context.textAlign = "center";
+        context.fillText(skill.slice(0, 2).toUpperCase(), x + 27, y + 33);
+        context.textAlign = "left";
         context.fillStyle = "#e6eadb";
-        context.font = "600 15px Arial, sans-serif";
-        wrapText(context, skill, x + 13, y + 34, 138, 18, 1);
+        context.font = "600 18px Arial, sans-serif";
+        wrapText(context, skill, x + 53, y + 35, 223, 21, 1);
       });
     }
   } else if (channel === "projects") {
-    drawTitle(context, "Selected projects", "Live repositories from the portfolio feature list");
-    const items = props.data.projects.slice(page * 2, page * 2 + 2);
-    if (!items.length) {
+    drawTitle(context, "Selected projects", "Live repositories from GitHub");
+    const project = props.data.projects[page];
+    if (!project) {
       drawRecord(context, "No featured projects", "", "There are no public projects marked for this portfolio yet.", 244, "#82bfa0");
     } else {
-      items.forEach((project, index) => {
-        const top = 207 + index * 174;
-        const preview = assets.projects.get(project.id);
-        if (preview) {
-          context.save();
-          context.beginPath();
-          context.roundRect(50, top, 300, 146, 8);
-          context.clip();
-          context.drawImage(preview, 50, top, 300, 146);
-          context.restore();
-        } else {
-          context.fillStyle = "rgba(146, 201, 164, .08)";
-          context.fillRect(50, top, 300, 146);
-          context.fillStyle = "#92c9a4";
-          context.font = "700 11px Arial, sans-serif";
-          context.fillText("PROJECT PREVIEW", 68, top + 28);
-          context.fillStyle = "rgba(239,236,220,.75)";
-          context.font = "600 17px Arial, sans-serif";
-          wrapText(context, project.name, 68, top + 65, 258, 22, 2);
-        }
-        context.fillStyle = index === 0 ? "#92c9a4" : "#d8ae79";
-        context.fillRect(374, top, 3, 140);
-        context.fillStyle = "#efecdf";
-        context.font = "600 20px Arial, sans-serif";
-        wrapText(context, project.name, 394, top + 22, 560, 25, 2);
-        context.fillStyle = "#a8d5b3";
-        context.font = "600 12px Arial, sans-serif";
-        context.fillText(project.language ?? "Project", 394, top + 65);
-        context.fillStyle = "rgba(235,234,220,.68)";
-        context.font = "400 13px Arial, sans-serif";
-        wrapText(context, project.description ?? project.topics.join(" / "), 394, top + 91, 560, 18, 3);
-      });
+      const top = 207;
+      drawContainedImage(context, assets.projects.get(project.id), 48, top, 420, 272, "PROJECT PREVIEW");
+      context.fillStyle = "#92c9a4";
+      context.font = "700 11px Arial, sans-serif";
+      context.letterSpacing = "1.5px";
+      context.fillText(`REPOSITORY  ${String(page + 1).padStart(2, "0")}`, 508, top + 18);
+      context.letterSpacing = "0px";
+      context.fillStyle = "#efecdf";
+      context.font = "600 29px Arial, sans-serif";
+      wrapText(context, project.name, 508, top + 62, 460, 36, 2);
+      context.fillStyle = "#d8ae79";
+      context.font = "600 14px Arial, sans-serif";
+      context.fillText(project.language || "Project", 508, top + 112);
+      context.fillStyle = "rgba(235,234,220,.8)";
+      context.font = "400 15px Arial, sans-serif";
+      wrapText(context, project.description || project.topics.join(" · ") || "Public GitHub repository", 508, top + 148, 460, 22, 5);
+      if (project.topics.length) {
+        context.fillStyle = "rgba(146,201,164,.12)";
+        context.beginPath();
+        context.roundRect(508, top + 252, 460, 1, 0.5);
+        context.fill();
+        context.fillStyle = "rgba(168,213,179,.8)";
+        context.font = "600 11px Arial, sans-serif";
+        wrapText(context, project.topics.slice(0, 5).join("   /   "), 508, top + 271, 460, 16, 1);
+      }
+      context.fillStyle = "rgba(233,236,222,.55)";
+      context.font = "500 12px Arial, sans-serif";
+      context.fillText(`${project.stargazers_count} stars`, 508, 527);
     }
   } else if (channel === "experience") {
     drawTitle(context, "Experience", "Published professional roles");
-    const items = props.data.experience.slice(page * 2, page * 2 + 2);
-    if (!items.length) {
+    const item = props.data.experience[page];
+    if (!item) {
       drawRecord(context, "No experience listed", "", "No work history is currently published.", 244, "#82bfa0");
     } else {
-      items.forEach((item, index) => drawRecord(
-        context,
-        item.role,
-        `${item.company} / ${item.period}`,
-        item.description,
-        244 + index * 158,
-        index === 0 ? "#92c9a4" : "#d8ae79",
-      ));
+      context.fillStyle = "#92c9a4";
+      context.font = "700 11px Arial, sans-serif";
+      context.letterSpacing = "1.5px";
+      context.fillText(`ROLE  ${String(page + 1).padStart(2, "0")}`, 50, 220);
+      context.letterSpacing = "0px";
+      context.fillStyle = "#efecdf";
+      context.font = "600 31px Arial, sans-serif";
+      wrapText(context, item.role, 50, 266, 900, 37, 2);
+      context.fillStyle = "#d8ae79";
+      context.font = "600 19px Arial, sans-serif";
+      wrapText(context, item.company, 50, 307, 900, 25, 1);
+      context.fillStyle = "rgba(168,213,179,.13)";
+      context.beginPath();
+      context.roundRect(50, 326, 924, 1, 0.5);
+      context.fill();
+      context.fillStyle = "rgba(233,236,222,.65)";
+      context.font = "600 13px Arial, sans-serif";
+      context.fillText([item.period, item.location].filter(Boolean).join("   /   "), 50, 353);
+      context.fillStyle = "rgba(239,236,220,.82)";
+      context.font = "400 16px Arial, sans-serif";
+      wrapText(context, item.description, 50, 393, 910, 23, item.technologies?.length ? 5 : 6);
+      if (item.technologies?.length) {
+        context.fillStyle = "#92c9a4";
+        context.font = "700 10px Arial, sans-serif";
+        context.letterSpacing = "1.2px";
+        context.fillText("TOOLS", 50, 531);
+        context.letterSpacing = "0px";
+        context.fillStyle = "rgba(233,236,222,.78)";
+        context.font = "600 12px Arial, sans-serif";
+        wrapText(context, item.technologies.join("   /   "), 104, 531, 850, 16, 1);
+      }
     }
   } else if (channel === "certificates") {
     drawTitle(context, "Certificates", "Credentials and achievements");
-    const items = props.data.certificates.slice(page * 2, page * 2 + 2);
-    if (!items.length) {
+    const item = props.data.certificates[page];
+    if (!item) {
       drawRecord(context, "No certificates listed", "", "No certificates are currently published.", 244, "#82bfa0");
     } else {
-      items.forEach((item, index) => {
-        const top = 207 + index * 174;
-        const image = assets.certificates.get(item.id);
-        if (image) {
-          context.save();
-          context.beginPath();
-          context.roundRect(50, top, 230, 146, 8);
-          context.clip();
-          const scale = Math.max(230 / image.naturalWidth, 146 / image.naturalHeight);
-          const width = image.naturalWidth * scale;
-          const height = image.naturalHeight * scale;
-          context.drawImage(image, 50 + (230 - width) / 2, top + (146 - height) / 2, width, height);
-          context.restore();
-        } else {
-          context.fillStyle = "rgba(146, 201, 164, .08)";
-          context.fillRect(50, top, 230, 146);
-          context.fillStyle = "#92c9a4";
-          context.font = "700 11px Arial, sans-serif";
-          context.fillText("CREDENTIAL", 68, top + 30);
-        }
-        context.fillStyle = index === 0 ? "#92c9a4" : "#d8ae79";
-        context.fillRect(302, top, 3, 140);
-        context.fillStyle = "#efecdf";
-        context.font = "600 18px Arial, sans-serif";
-        wrapText(context, item.title, 323, top + 23, 620, 23, 2);
-        context.fillStyle = "#a8d5b3";
-        context.font = "600 12px Arial, sans-serif";
-        context.fillText(`${item.issuer}${item.date ? ` / ${item.date}` : ""}`, 323, top + 67);
-        context.fillStyle = "rgba(235,234,220,.68)";
-        context.font = "400 13px Arial, sans-serif";
-        wrapText(context, item.description ?? item.credentialId ?? "", 323, top + 92, 610, 18, 3);
-      });
+      drawContainedImage(context, assets.certificates.get(item.id), 48, 207, 450, 286, "CERTIFICATE IMAGE");
+      context.fillStyle = "#92c9a4";
+      context.font = "700 11px Arial, sans-serif";
+      context.letterSpacing = "1.5px";
+      context.fillText(`CREDENTIAL  ${String(page + 1).padStart(2, "0")}`, 532, 224);
+      context.letterSpacing = "0px";
+      context.fillStyle = "#efecdf";
+      context.font = "600 27px Arial, sans-serif";
+      wrapText(context, item.title || "Certificate", 532, 271, 440, 34, 2);
+      context.fillStyle = "#d8ae79";
+      context.font = "600 16px Arial, sans-serif";
+      wrapText(context, item.issuer || "Credential", 532, 326, 440, 21, 1);
+      context.fillStyle = "rgba(233,236,222,.64)";
+      context.font = "500 13px Arial, sans-serif";
+      context.fillText(item.date || "", 532, 353);
+      context.fillStyle = "rgba(239,236,220,.78)";
+      context.font = "400 14px Arial, sans-serif";
+      wrapText(context, item.description || "Verified learning milestone", 532, 389, 440, 20, 4);
+      if (item.credentialId) {
+        context.fillStyle = "#92c9a4";
+        context.font = "700 10px Arial, sans-serif";
+        context.letterSpacing = "1px";
+        context.fillText("CREDENTIAL ID", 532, 487);
+        context.letterSpacing = "0px";
+        context.fillStyle = "rgba(233,236,222,.68)";
+        context.font = "500 12px Arial, sans-serif";
+        wrapText(context, item.credentialId, 532, 511, 440, 16, 2);
+      }
     }
   } else {
     drawTitle(context, "Contact", "Public profiles currently linked from the portfolio");
@@ -471,7 +513,12 @@ function TvScreen(props: ScreenProps) {
       image.src = url;
     };
     props.data.projects.forEach((project) => loadImage(`project:${project.id}`, project.screenshot_url, project.fallback_screenshot_url));
-    props.data.certificates.forEach((certificate) => loadImage(`certificate:${certificate.id}`, certificate.imageUrl ?? ""));
+    props.data.certificates.forEach((certificate) => {
+      const fallbackUrl = certificate.credentialUrl
+        ? `https://image.thum.io/get/width/1200/crop/900/noanimate/${certificate.credentialUrl}`
+        : undefined;
+      loadImage(`certificate:${certificate.id}`, certificate.imageUrl || fallbackUrl || "", fallbackUrl);
+    });
     return () => {
       active = false;
       assets.current = { projects: new Map(), certificates: new Map() };
