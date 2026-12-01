@@ -25,14 +25,28 @@ const links = [
 export default function Navbar() {
   const [active, setActive] = useState("#top");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [navRevealed, setNavRevealed] = useState(false);
 
   useEffect(() => {
     document.documentElement.dataset.navSurface = "room";
+    const stage = document.querySelector<HTMLElement>(".smart-tv-stage");
     const sections = links
       .map(({ href }) => document.querySelector(href))
       .filter(Boolean) as HTMLElement[];
 
-    if (typeof IntersectionObserver === "undefined") return;
+    if (typeof IntersectionObserver === "undefined" || !stage) {
+      setNavRevealed(true);
+      return () => {
+        delete document.documentElement.dataset.navSurface;
+      };
+    }
+
+    const stageObserver = new IntersectionObserver(([entry]) => {
+      const revealed = !entry.isIntersecting;
+      setNavRevealed(revealed);
+      if (!revealed) setMobileOpen(false);
+    });
+    stageObserver.observe(stage);
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -50,6 +64,7 @@ export default function Navbar() {
 
     sections.forEach((section) => observer.observe(section));
     return () => {
+      stageObserver.disconnect();
       observer.disconnect();
       delete document.documentElement.dataset.navSurface;
     };
@@ -61,7 +76,7 @@ export default function Navbar() {
     <>
       <button
         type="button"
-        className="mobile-nav-toggle"
+        className={`mobile-nav-toggle ${navRevealed ? "is-revealed" : ""}`}
         aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
         aria-expanded={mobileOpen}
         onClick={() => setMobileOpen((value) => !value)}
@@ -71,7 +86,7 @@ export default function Navbar() {
 
       {mobileOpen && <button type="button" className="mobile-nav-backdrop" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
 
-      <aside className={`site-sidebar ${mobileOpen ? "is-mobile-open" : ""}`} aria-label="Portfolio navigation">
+      <aside className={`site-sidebar ${navRevealed ? "is-revealed" : ""} ${mobileOpen && navRevealed ? "is-mobile-open" : ""}`} aria-label="Portfolio navigation">
         <nav className="site-sidebar-nav" aria-label="Portfolio sections">
           {links.map(({ href, label, icon: Icon }) => (
             <a

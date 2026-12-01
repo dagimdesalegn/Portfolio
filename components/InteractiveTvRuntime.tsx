@@ -47,9 +47,9 @@ type TvScreenAssets = {
   certificates: Map<string, HTMLImageElement>;
 };
 
-const WALLPAPER_DURATION = 5;
-const ABOUT_PAGE_DURATION = 10;
-const SCREEN_CYCLE_DURATION = WALLPAPER_DURATION + ABOUT_PAGE_DURATION;
+const WALLPAPER_DURATION = 8;
+const SCREEN_PAGE_DURATION = 8;
+const SECTION_GAP_DURATION = 1;
 
 const channels: { id: TvChannel; label: string; number: string }[] = [
   { id: "about", label: "About", number: "01" },
@@ -67,6 +67,8 @@ const socialLinks: SocialLink[] = [
   { label: "X", href: "x.com/dagim__desalegn" },
   { label: "Instagram", href: "instagram.com/dagiiyo" },
 ];
+
+type ScreenPage = { channel: TvChannel; page: number };
 
 const modelPaths = { room: "/models/living-room.glb" } as const;
 
@@ -179,7 +181,7 @@ function drawWallpaper(context: CanvasRenderingContext2D, image: HTMLImageElemen
   context.fillRect(0, 0, 1024, 576);
   if (!image?.naturalWidth || !image.naturalHeight) return;
 
-  const scale = Math.max(1024 / image.naturalWidth, 576 / image.naturalHeight);
+  const scale = Math.min(1024 / image.naturalWidth, 576 / image.naturalHeight);
   const width = image.naturalWidth * scale;
   const height = image.naturalHeight * scale;
   context.drawImage(image, (1024 - width) / 2, (576 - height) / 2, width, height);
@@ -203,29 +205,37 @@ function drawRecord(context: CanvasRenderingContext2D, title: string, meta: stri
   wrapText(context, body, 66, y + 27, 865, 18, 3);
 }
 
-function drawPortfolioScreen(context: CanvasRenderingContext2D, props: ScreenProps, time: number, brightness: number, portrait: HTMLImageElement | null, assets: TvScreenAssets) {
+function drawPortfolioScreen(context: CanvasRenderingContext2D, props: ScreenProps, playlist: ScreenPage[], time: number, brightness: number, portrait: HTMLImageElement | null, assets: TvScreenAssets) {
   context.fillStyle = "#020504";
   context.fillRect(0, 0, 1024, 576);
   if (!props.powered && brightness < 0.01) return;
   context.save();
   context.globalAlpha = brightness;
-  const pages = pageCount(props.data, props.channel);
-  const cycleDuration = WALLPAPER_DURATION + pages * ABOUT_PAGE_DURATION;
+  const slotDuration = SCREEN_PAGE_DURATION + SECTION_GAP_DURATION;
+  const cycleDuration = WALLPAPER_DURATION + playlist.length * slotDuration;
   const cycleTime = time % cycleDuration;
-  const showingWallpaper = props.channel === "about" && cycleTime < WALLPAPER_DURATION;
-  const page = props.channel === "about"
-    ? Math.min(Math.floor(Math.max(0, cycleTime - WALLPAPER_DURATION) / ABOUT_PAGE_DURATION), pages - 1)
-    : Math.min(props.page, pages - 1);
 
-  if (showingWallpaper) {
+  if (cycleTime < WALLPAPER_DURATION) {
     drawWallpaper(context, portrait);
     context.restore();
     return;
   }
 
-  drawTopBar(context, props.channel, page, pages, time);
+  const sequenceTime = cycleTime - WALLPAPER_DURATION;
+  const slotIndex = Math.floor(sequenceTime / slotDuration);
+  const slotTime = sequenceTime % slotDuration;
+  if (slotTime >= SCREEN_PAGE_DURATION) {
+    context.restore();
+    return;
+  }
 
-  if (props.channel === "about") {
+  const screenPage = playlist[slotIndex] ?? playlist[0];
+  const channel = screenPage.channel;
+  const page = screenPage.page;
+  const pages = pageCount(props.data, channel);
+  drawTopBar(context, channel, page, pages, time);
+
+  if (channel === "about") {
     drawTitle(context, props.data.about.title || "About", props.data.about.eyebrow);
     const paragraphs = props.data.about.body.split(/\r?\n\s*\r?\n/).filter(Boolean);
     const visibleParagraphs = paragraphs.slice(page, page + 1);
@@ -261,7 +271,7 @@ function drawPortfolioScreen(context: CanvasRenderingContext2D, props: ScreenPro
       context.font = "600 15px Arial, sans-serif";
       context.fillText("DAGIM DESALEGN", target.x + 17, target.y + target.height - 23);
     }
-  } else if (props.channel === "skills") {
+  } else if (channel === "skills") {
     const skills = getSkills(props.data).slice(page * 15, page * 15 + 15);
     drawTitle(context, "Skills and tools", "Extracted from the published project topics and experience records");
     if (!skills.length) {
@@ -283,7 +293,7 @@ function drawPortfolioScreen(context: CanvasRenderingContext2D, props: ScreenPro
         wrapText(context, skill, x + 13, y + 34, 138, 18, 1);
       });
     }
-  } else if (props.channel === "projects") {
+  } else if (channel === "projects") {
     drawTitle(context, "Selected projects", "Live repositories from the portfolio feature list");
     const items = props.data.projects.slice(page * 2, page * 2 + 2);
     if (!items.length) {
@@ -322,7 +332,7 @@ function drawPortfolioScreen(context: CanvasRenderingContext2D, props: ScreenPro
         wrapText(context, project.description ?? project.topics.join(" / "), 394, top + 91, 560, 18, 3);
       });
     }
-  } else if (props.channel === "experience") {
+  } else if (channel === "experience") {
     drawTitle(context, "Experience", "Published professional roles");
     const items = props.data.experience.slice(page * 2, page * 2 + 2);
     if (!items.length) {
@@ -337,7 +347,7 @@ function drawPortfolioScreen(context: CanvasRenderingContext2D, props: ScreenPro
         index === 0 ? "#92c9a4" : "#d8ae79",
       ));
     }
-  } else if (props.channel === "certificates") {
+  } else if (channel === "certificates") {
     drawTitle(context, "Certificates", "Credentials and achievements");
     const items = props.data.certificates.slice(page * 2, page * 2 + 2);
     if (!items.length) {
@@ -426,6 +436,10 @@ function TvScreen(props: ScreenProps) {
   }, [canvas, gl]);
   const [portrait, setPortrait] = useState<HTMLImageElement | null>(null);
   const assets = useRef<TvScreenAssets>({ projects: new Map(), certificates: new Map() });
+  const playlist = useMemo(
+    () => channels.flatMap(({ id }) => Array.from({ length: pageCount(props.data, id) }, (_, page) => ({ channel: id, page }))),
+    [props.data],
+  );
   const heroImageUrl = props.data.portfolio?.heroImageUrl?.trim() || "/profile.jpg";
   const elapsed = useRef(0);
   const frameTime = useRef(0);
@@ -477,7 +491,7 @@ function TvScreen(props: ScreenProps) {
     const context = canvas.getContext("2d");
     if (!context) return;
     context.setTransform(canvas.width / 1024, 0, 0, canvas.height / 576, 0, 0);
-    drawPortfolioScreen(context, props, elapsed.current, brightness.current, portrait, assets.current);
+    drawPortfolioScreen(context, props, playlist, elapsed.current, brightness.current, portrait, assets.current);
     texture.needsUpdate = true;
   });
 

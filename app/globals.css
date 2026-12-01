@@ -880,6 +880,15 @@ html[data-room-mode="day"] .portfolio-story .site-section { background:linear-gr
   background: transparent;
   box-shadow: none;
   backdrop-filter: none;
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transition:opacity .22s ease,visibility .22s ease;
+}
+.site-sidebar.is-revealed {
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
 }
 
 .site-sidebar-brand {
@@ -1253,10 +1262,16 @@ html[data-nav-surface="content"] .site-sidebar-tooltip {
     border-radius:15px;
     background:linear-gradient(145deg,rgba(20,53,40,.98),rgba(8,29,22,.98));
     color:#f4d39f;
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
     box-shadow:0 14px 35px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.08);
     backdrop-filter:blur(18px);
     cursor:pointer;
+    transition:opacity .22s ease,visibility .22s ease;
   }
+  .mobile-nav-toggle.is-revealed { opacity:1; visibility:visible; pointer-events:auto; }
+  .site-sidebar.is-revealed:not(.is-mobile-open) { opacity:0; visibility:hidden; pointer-events:none; }
   .mobile-nav-toggle:focus-visible { outline:2px solid #f0c98e; outline-offset:3px; }
   .mobile-nav-toggle:active { transform:scale(.96); }
   .mobile-nav-backdrop {
