@@ -1,4 +1,4 @@
-import { BriefcaseBusiness, CalendarDays, MapPin, ArrowUpRight } from "lucide-react";
+import { BriefcaseBusiness, CalendarDays, MapPin } from "lucide-react";
 import type { Experience as ExperienceItem } from "@/lib/content";
 
 export default function Experience({ items }: { items: ExperienceItem[] }) {
@@ -21,7 +21,7 @@ export default function Experience({ items }: { items: ExperienceItem[] }) {
       ) : (
         <div className="relative mx-auto grid max-w-6xl gap-5 px-5 lg:grid-cols-2 sm:px-7">
           {items.map((item, index) => (
-            <article key={item.id} className="experience-card card-lift group relative rounded-xl border border-habesha-gold/30 bg-white/80 p-1 shadow-tibeb backdrop-blur" style={{ animationDelay: `${index * 90}ms` }}>
+            <article key={item.id} className="experience-card card-lift relative rounded-xl border border-habesha-gold/30 bg-white/80 p-1 shadow-tibeb backdrop-blur" style={{ animationDelay: `${index * 90}ms` }}>
               <div className="tibeb-grid h-full rounded-lg bg-background/90 p-6 sm:p-8">
                 <div className="flex items-start justify-between gap-4">
                   <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-adwa-green text-habesha-gold shadow-sm">
@@ -51,11 +51,6 @@ export default function Experience({ items }: { items: ExperienceItem[] }) {
                     {item.technologies.map(t => <span key={t} className="rounded-full bg-adwa-green/7 px-2.5 py-1 text-[10px] font-bold text-adwa-green">{t}</span>)}
                   </div>
                 ) : null}
-
-                <div className="mt-7 flex items-center justify-between border-t border-habesha-gold/20 pt-4 text-[10px] font-black uppercase tracking-[.15em] text-foreground/30">
-                  <span>Selected experience</span>
-                  <ArrowUpRight size={15} className="text-terracotta transition duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </div>
               </div>
             </article>
           ))}

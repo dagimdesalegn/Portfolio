@@ -27,6 +27,7 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
+    document.documentElement.dataset.navSurface = "room";
     const sections = links
       .map(({ href }) => document.querySelector(href))
       .filter(Boolean) as HTMLElement[];
@@ -39,13 +40,19 @@ export default function Navbar() {
           .filter((entry) => entry.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
 
-        if (visible) setActive(`#${visible.target.id}`);
+        if (visible) {
+          setActive(`#${visible.target.id}`);
+          document.documentElement.dataset.navSurface = visible.target.id === "top" ? "room" : "content";
+        }
       },
       { rootMargin: "-25% 0px -55% 0px", threshold: [0.05, 0.2, 0.5] },
     );
 
     sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      delete document.documentElement.dataset.navSurface;
+    };
   }, []);
 
   const handleNavClick = () => setMobileOpen(false);
@@ -65,11 +72,6 @@ export default function Navbar() {
       {mobileOpen && <button type="button" className="mobile-nav-backdrop" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
 
       <aside className={`site-sidebar ${mobileOpen ? "is-mobile-open" : ""}`} aria-label="Portfolio navigation">
-        <div className="site-sidebar-brand" aria-hidden="true">
-          <span className="site-sidebar-brand-mark">D</span>
-          <span className="site-sidebar-brand-line" />
-        </div>
-
         <nav className="site-sidebar-nav" aria-label="Portfolio sections">
           {links.map(({ href, label, icon: Icon }) => (
             <a
@@ -78,11 +80,13 @@ export default function Navbar() {
               onClick={handleNavClick}
               className={`site-sidebar-link ${active === href ? "is-active" : ""}`}
               aria-current={active === href ? "location" : undefined}
+              aria-label={label}
             >
               <span className="site-sidebar-icon">
                 <Icon size={17} aria-hidden="true" />
               </span>
-              <span>{label}</span>
+              <span className="site-sidebar-label">{label}</span>
+              <span className="site-sidebar-tooltip" aria-hidden="true">{label}</span>
             </a>
           ))}
         </nav>

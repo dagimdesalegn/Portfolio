@@ -51,7 +51,9 @@ export default function Contact({ cvUrl = "/assets/certificates/cv.pdf" }: { cvU
             <label className="contact-field contact-field-wide">Message<textarea required name="message" rows={5} placeholder="Tell me about your project or opportunity" /></label>
           </div>
           <div className="contact-submit-row">
-            <button type="submit" className="portfolio-action contact-submit"><Send size={15} /> Send message</button>
+            <button type="submit" className="portfolio-action contact-submit">
+              <span className="contact-submit-content"><Send size={17} strokeWidth={2.25} aria-hidden="true" /><span>Send message</span></span>
+            </button>
             {status && <p className="contact-status" role="status" aria-live="polite"><CheckCircle2 size={15} /> {status}</p>}
           </div>
         </form>
