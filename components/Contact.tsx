@@ -15,6 +15,7 @@ export default function Contact({ cvUrl = "/assets/certificates/cv.pdf" }: { cvU
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
+        credentials: "omit",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: String(formData.get("name") ?? ""),

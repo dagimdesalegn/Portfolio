@@ -929,6 +929,8 @@ html[data-room-mode="day"] .portfolio-story .site-section { background:linear-gr
   font-size:11px;
   font-weight:800;
   text-decoration:none;
+  opacity:1;
+  transform:none;
   transition:transform .2s ease,color .2s ease;
 }
 .site-sidebar-icon {
