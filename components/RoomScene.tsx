@@ -238,15 +238,12 @@ function makeRoom() {
   cover.rotation.x = -Math.PI / 2;
   magazine.add(cover);
 
-  // TODO(model): Replace the television shell with the final TV glTF; keep its screen light and DOM overlay alignment.
+  // TODO(model): Replace the television shell with the final TV glTF; keep its DOM overlay alignment.
   const tv = new THREE.Group();
   tv.position.set(0.95, 0.55, -0.56);
   root.add(tv);
   box(tv, [1.36, 0.9, 0.58], [0, 0.25, 0], dark);
-  box(tv, [1.19, 0.71, 0.07], [0, 0.28, 0.306], new THREE.MeshStandardMaterial({ color: 0x14251f, emissive: 0x275b45, emissiveIntensity: 0.28, roughness: 0.25 }));
-  const crtGlow = new THREE.PointLight(0xffb875, 3.1, 5.2, 2);
-  crtGlow.position.set(0, 0.25, 0.75);
-  tv.add(crtGlow);
+  box(tv, [1.19, 0.71, 0.07], [0, 0.28, 0.306], new THREE.MeshStandardMaterial({ color: 0x14251f, emissive: 0x275b45, emissiveIntensity: 0.06, roughness: 0.25 }));
   const aerial = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.65, 6), brass);
   aerial.position.set(0, 0.86, -0.04);
   aerial.rotation.z = 0.35;
@@ -353,7 +350,7 @@ function makeRoom() {
     Contact: new THREE.Vector3(0.9, 1.0, -0.4),
   };
 
-  return { root, chair, avatar, chest, shirt, curtain, magazine, cover, tv, crtGlow, dish, remoteKeys, powerKey, windowLight, lampLight, focusPoints };
+  return { root, chair, avatar, chest, shirt, curtain, magazine, cover, tv, dish, remoteKeys, powerKey, windowLight, lampLight, focusPoints };
 }
 
 export default function RoomScene({ channel, hoveredChannel, mode, gyro, rebootKey, screenRef, onUnavailable }: RoomSceneProps) {
@@ -557,7 +554,6 @@ export default function RoomScene({ channel, hoveredChannel, mode, gyro, rebootK
       const rebootActive = elapsed - rebootStarted >= 0 && elapsed - rebootStarted < 0.9;
       powerMaterial.emissiveIntensity += ((rebootActive ? 1.5 : 0.08) - powerMaterial.emissiveIntensity) * Math.min(1, delta * 12);
       room.powerKey.scale.setScalar(rebootActive ? 1.2 + Math.sin(elapsed * 38) * 0.12 : 1);
-      room.crtGlow.intensity += ((night ? 5.2 : 2.4) - room.crtGlow.intensity) * Math.min(1, delta * 1.4);
       room.windowLight.intensity += ((night ? 15 : 48) - room.windowLight.intensity) * Math.min(1, delta * 1.1);
       room.lampLight.intensity += ((night ? 4.3 : 1.2) - room.lampLight.intensity) * Math.min(1, delta * 1.1);
       const rebootProgress = elapsed - rebootStarted;

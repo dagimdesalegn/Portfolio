@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useMemo, useRef, useState, type ElementRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { AdaptiveDpr, ContactShadows, Environment, OrbitControls, RoundedBox, useGLTF } from "@react-three/drei";
+import { ContactShadows, Environment, OrbitControls, RoundedBox, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import type { Certificate, Experience, PortfolioSettings } from "@/lib/content";
 import type { GithubProject } from "@/lib/github";
@@ -46,6 +46,10 @@ type TvScreenAssets = {
   projects: Map<number, HTMLImageElement>;
   certificates: Map<string, HTMLImageElement>;
 };
+
+const WALLPAPER_DURATION = 5;
+const ABOUT_PAGE_DURATION = 10;
+const SCREEN_CYCLE_DURATION = WALLPAPER_DURATION + ABOUT_PAGE_DURATION;
 
 const channels: { id: TvChannel; label: string; number: string }[] = [
   { id: "about", label: "About", number: "01" },
@@ -97,7 +101,7 @@ function getSkills(data: TvPortfolioData) {
 }
 
 function pageCount(data: TvPortfolioData, channel: TvChannel) {
-  if (channel === "about") return Math.max(1, Math.ceil(data.about.body.split(/\r?\n\s*\r?\n/).filter(Boolean).length / 2));
+  if (channel === "about") return Math.max(1, data.about.body.split(/\r?\n\s*\r?\n/).filter(Boolean).length);
   if (channel === "skills") return Math.max(1, Math.ceil(getSkills(data).length / 15));
   if (channel === "projects") return Math.max(1, Math.ceil(data.projects.length / 2));
   if (channel === "experience") return Math.max(1, Math.ceil(data.experience.length / 2));
@@ -170,6 +174,17 @@ function drawTitle(context: CanvasRenderingContext2D, title: string, subtitle = 
   }
 }
 
+function drawWallpaper(context: CanvasRenderingContext2D, image: HTMLImageElement | null) {
+  context.fillStyle = "#101a15";
+  context.fillRect(0, 0, 1024, 576);
+  if (!image?.naturalWidth || !image.naturalHeight) return;
+
+  const scale = Math.max(1024 / image.naturalWidth, 576 / image.naturalHeight);
+  const width = image.naturalWidth * scale;
+  const height = image.naturalHeight * scale;
+  context.drawImage(image, (1024 - width) / 2, (576 - height) / 2, width, height);
+}
+
 function drawRecord(context: CanvasRenderingContext2D, title: string, meta: string, body: string, y: number, accent: string) {
   context.fillStyle = "rgba(236, 234, 214, .055)";
   context.fillRect(48, y - 25, 928, 1);
@@ -195,17 +210,29 @@ function drawPortfolioScreen(context: CanvasRenderingContext2D, props: ScreenPro
   context.save();
   context.globalAlpha = brightness;
   const pages = pageCount(props.data, props.channel);
-  const page = Math.min(props.page, pages - 1);
+  const cycleDuration = WALLPAPER_DURATION + pages * ABOUT_PAGE_DURATION;
+  const cycleTime = time % cycleDuration;
+  const showingWallpaper = props.channel === "about" && cycleTime < WALLPAPER_DURATION;
+  const page = props.channel === "about"
+    ? Math.min(Math.floor(Math.max(0, cycleTime - WALLPAPER_DURATION) / ABOUT_PAGE_DURATION), pages - 1)
+    : Math.min(props.page, pages - 1);
+
+  if (showingWallpaper) {
+    drawWallpaper(context, portrait);
+    context.restore();
+    return;
+  }
+
   drawTopBar(context, props.channel, page, pages, time);
 
   if (props.channel === "about") {
     drawTitle(context, props.data.about.title || "About", props.data.about.eyebrow);
     const paragraphs = props.data.about.body.split(/\r?\n\s*\r?\n/).filter(Boolean);
-    const visibleParagraphs = paragraphs.slice(page * 2, page * 2 + 2);
+    const visibleParagraphs = paragraphs.slice(page, page + 1);
     visibleParagraphs.forEach((paragraph, index) => {
       context.fillStyle = "rgba(239, 236, 220, .83)";
-      context.font = "400 15px Arial, sans-serif";
-      wrapText(context, paragraph, 52, 222 + index * 126, portrait ? 565 : 865, 25, 4);
+      context.font = "400 19px Arial, sans-serif";
+      wrapText(context, paragraph, 52, 225, portrait ? 565 : 910, 27, 8);
     });
     if (portrait) {
       const sourceAspect = portrait.naturalWidth / portrait.naturalHeight;
@@ -381,19 +408,22 @@ function drawPortfolioScreen(context: CanvasRenderingContext2D, props: ScreenPro
 }
 
 function TvScreen(props: ScreenProps) {
+  const { gl } = useThree();
   const canvas = useMemo(() => {
     const element = document.createElement("canvas");
-    element.width = 1024;
-    element.height = 576;
+    element.width = 1536;
+    element.height = 864;
     return element;
   }, []);
   const texture = useMemo(() => {
     const value = new THREE.CanvasTexture(canvas);
     value.colorSpace = THREE.SRGBColorSpace;
-    value.minFilter = THREE.LinearMipmapLinearFilter;
+    value.minFilter = THREE.LinearFilter;
     value.magFilter = THREE.LinearFilter;
+    value.generateMipmaps = false;
+    value.anisotropy = Math.min(gl.capabilities.getMaxAnisotropy(), 8);
     return value;
-  }, [canvas]);
+  }, [canvas, gl]);
   const [portrait, setPortrait] = useState<HTMLImageElement | null>(null);
   const assets = useRef<TvScreenAssets>({ projects: new Map(), certificates: new Map() });
   const heroImageUrl = props.data.portfolio?.heroImageUrl?.trim() || "/profile.jpg";
@@ -446,6 +476,7 @@ function TvScreen(props: ScreenProps) {
     frameTime.current = 0;
     const context = canvas.getContext("2d");
     if (!context) return;
+    context.setTransform(canvas.width / 1024, 0, 0, canvas.height / 576, 0, 0);
     drawPortfolioScreen(context, props, elapsed.current, brightness.current, portrait, assets.current);
     texture.needsUpdate = true;
   });
@@ -453,7 +484,7 @@ function TvScreen(props: ScreenProps) {
   return (
     <mesh position={[0, 1.8, 0.047]}>
       <planeGeometry args={[2.39, 1.345]} />
-      <meshStandardMaterial map={texture} emissiveMap={texture} emissive="#ffffff" emissiveIntensity={0.55} roughness={0.17} metalness={0.02} toneMapped={false} />
+      <meshBasicMaterial map={texture} toneMapped={false} />
     </mesh>
   );
 }
@@ -643,7 +674,6 @@ function Television({ screen }: { screen: ScreenProps }) {
         <meshPhysicalMaterial color="#101415" roughness={0.24} metalness={0.42} clearcoat={0.55} clearcoatRoughness={0.18} />
       </RoundedBox>
       <TvScreen {...screen} />
-      <mesh position={[0, 1.8, 0.051]}><planeGeometry args={[2.39, 1.345]} /><meshPhysicalMaterial color="#d9efe8" transparent opacity={0.035} roughness={0.08} metalness={0.1} clearcoat={0.9} depthWrite={false} /></mesh>
       <Rod start={[-0.57, 1.12, -0.04]} end={[-0.88, 0.98, 0.22]} radius={0.022} color="#bdc3bd" />
       <Rod start={[-0.57, 1.12, -0.04]} end={[-0.88, 0.98, -0.25]} radius={0.022} color="#bdc3bd" />
       <Rod start={[0.57, 1.12, -0.04]} end={[0.88, 0.98, 0.22]} radius={0.022} color="#bdc3bd" />
@@ -747,8 +777,7 @@ function SceneContent({
         <Television screen={screen} />
       </group>
       <ContactShadows position={[0, 0.014, 0]} opacity={0.44} scale={7} blur={2.5} far={3.2} color="#100d0b" />
-          <OrbitControls ref={controlsRef} target={[0, 1.25, 0]} enableDamping dampingFactor={0.075} enablePan={false} enableZoom={false} minPolarAngle={0.35} maxPolarAngle={Math.PI / 2 - 0.05} minAzimuthAngle={-Infinity} maxAzimuthAngle={Infinity} minDistance={3.1} maxDistance={portraitViewport ? 8.5 : 4.2} />
-      <AdaptiveDpr pixelated />
+            <OrbitControls ref={controlsRef} target={[0, 1.25, 0]} enableDamping dampingFactor={0.075} enablePan={false} enableZoom minPolarAngle={0.35} maxPolarAngle={Math.PI / 2 - 0.05} minAzimuthAngle={-Infinity} maxAzimuthAngle={Infinity} minDistance={portraitViewport ? 2 : 1.7} maxDistance={portraitViewport ? 9.5 : 8} />
     </>
   );
 }
@@ -811,7 +840,7 @@ export default function InteractiveTvRuntime({ about, experience, certificates, 
 
   return (
     <div ref={stageRef} className="smart-tv-stage">
-      <Canvas shadows frameloop="demand" camera={{ position: [0, 1.4, 4.2], fov: 45 }} dpr={[1, 1.4]} gl={{ antialias: true, powerPreference: "high-performance" }}>
+      <Canvas shadows frameloop="demand" camera={{ position: [0, 1.4, 4.2], fov: 45 }} dpr={[1, 1.75]} gl={{ antialias: true, powerPreference: "high-performance" }}>
         <SceneContent screen={screen} models={models} lampEnabled={lampEnabled} />
       </Canvas>
       <a className="tv-scroll-cue" href="#about" aria-label="Scroll to About section">
