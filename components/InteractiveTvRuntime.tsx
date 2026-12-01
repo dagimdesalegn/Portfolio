@@ -48,8 +48,8 @@ type TvScreenAssets = {
 };
 
 const WALLPAPER_DURATION = 8;
-const SCREEN_PAGE_DURATION = 8;
-const SECTION_GAP_DURATION = 1;
+const SCREEN_PAGE_DURATION = 6;
+const SECTION_GAP_DURATION = 0.75;
 
 const channels: { id: TvChannel; label: string; number: string }[] = [
   { id: "about", label: "About", number: "01" },
@@ -103,7 +103,7 @@ function getSkills(data: TvPortfolioData) {
 }
 
 function pageCount(data: TvPortfolioData, channel: TvChannel) {
-  if (channel === "about") return Math.max(1, data.about.body.split(/\r?\n\s*\r?\n/).filter(Boolean).length);
+  if (channel === "about") return 1;
   if (channel === "skills") return Math.max(1, Math.ceil(getSkills(data).length / 15));
   if (channel === "projects") return Math.max(1, Math.ceil(data.projects.length / 2));
   if (channel === "experience") return Math.max(1, Math.ceil(data.experience.length / 2));
@@ -237,13 +237,9 @@ function drawPortfolioScreen(context: CanvasRenderingContext2D, props: ScreenPro
 
   if (channel === "about") {
     drawTitle(context, props.data.about.title || "About", props.data.about.eyebrow);
-    const paragraphs = props.data.about.body.split(/\r?\n\s*\r?\n/).filter(Boolean);
-    const visibleParagraphs = paragraphs.slice(page, page + 1);
-    visibleParagraphs.forEach((paragraph, index) => {
-      context.fillStyle = "rgba(239, 236, 220, .83)";
-      context.font = "400 19px Arial, sans-serif";
-      wrapText(context, paragraph, 52, 225, portrait ? 565 : 910, 27, 8);
-    });
+    context.fillStyle = "rgba(239, 236, 220, .83)";
+    context.font = "400 17px Arial, sans-serif";
+    wrapText(context, props.data.about.body, 52, 225, portrait ? 565 : 910, 23, 10);
     if (portrait) {
       const sourceAspect = portrait.naturalWidth / portrait.naturalHeight;
       const target = { x: 682, y: 170, width: 270, height: 330 };

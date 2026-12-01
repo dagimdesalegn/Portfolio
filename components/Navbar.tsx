@@ -29,26 +29,23 @@ export default function Navbar() {
 
   useEffect(() => {
     document.documentElement.dataset.navSurface = "room";
-    const stage = document.querySelector<HTMLElement>(".smart-tv-stage");
     const sections = links
       .map(({ href }) => document.querySelector(href))
       .filter(Boolean) as HTMLElement[];
 
-    if (typeof IntersectionObserver === "undefined" || !stage) {
-      setNavRevealed(true);
-      return () => {
-        delete document.documentElement.dataset.navSurface;
-      };
-    }
-
-    const stageObserver = new IntersectionObserver(([entry]) => {
-      const revealed = !entry.isIntersecting;
+    const updateNavVisibility = () => {
+      const stage = document.querySelector<HTMLElement>(".smart-tv-stage");
+      const revealed = stage
+        ? stage.getBoundingClientRect().bottom <= 0
+        : window.scrollY > window.innerHeight * 0.8;
       setNavRevealed(revealed);
       if (!revealed) setMobileOpen(false);
-    });
-    stageObserver.observe(stage);
+    };
+    updateNavVisibility();
+    window.addEventListener("scroll", updateNavVisibility, { passive: true });
+    window.addEventListener("resize", updateNavVisibility);
 
-    const observer = new IntersectionObserver(
+    const observer = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(
       (entries) => {
         const visible = entries
           .filter((entry) => entry.isIntersecting)
@@ -62,10 +59,11 @@ export default function Navbar() {
       { rootMargin: "-25% 0px -55% 0px", threshold: [0.05, 0.2, 0.5] },
     );
 
-    sections.forEach((section) => observer.observe(section));
+    sections.forEach((section) => observer?.observe(section));
     return () => {
-      stageObserver.disconnect();
-      observer.disconnect();
+      window.removeEventListener("scroll", updateNavVisibility);
+      window.removeEventListener("resize", updateNavVisibility);
+      observer?.disconnect();
       delete document.documentElement.dataset.navSurface;
     };
   }, []);
