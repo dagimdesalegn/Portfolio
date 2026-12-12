@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/admin-auth";
 import { getRepoFile, putRepoFile } from "@/lib/github-admin";
+import fallback from "@/data/site-content.json";
 
 export async function GET() {
   if (!isAdmin()) {
@@ -15,20 +16,7 @@ export async function GET() {
 
     return NextResponse.json(content);
   } catch {
-    return NextResponse.json({
-      about: {
-        eyebrow: "About me",
-        title: "",
-        body: "",
-      },
-      portfolio: {
-        heroImageUrl: "/assets/profile/1796051830594-1000106376.jpg",
-        cvUrl: "/assets/certificates/cv.pdf",
-        skills: [],
-      },
-      experience: [],
-      certificates: [],
-    });
+    return NextResponse.json(fallback);
   }
 }
 

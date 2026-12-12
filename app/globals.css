@@ -100,7 +100,17 @@ body {
 .about-portrait-status i { width:6px; height:6px; border-radius:50%; background:#78a77a; box-shadow:0 0 9px rgba(120,167,122,.85); }
 .about-social-actions { display:flex; width:228px; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px; }
 .about-social-actions a:not(.about-cv-action) { display:grid; width:40px; height:40px; place-items:center; border:1px solid rgba(30,58,50,.18); border-radius:50%; background:rgba(255,255,255,.82); color:#1e3a32; box-shadow:0 6px 16px rgba(30,58,50,.06); transition:transform .2s ease,border-color .2s ease,background .2s ease,color .2s ease,box-shadow .2s ease; }
-.about-social-actions a:not(.about-cv-action):hover { transform:translateY(-4px); border-color:#b95c42; background:#b95c42; box-shadow:0 10px 22px rgba(185,92,66,.20); color:#fff; }
+.about-social-actions a:not(.about-cv-action):hover { transform:translateY(-4px); box-shadow:0 10px 22px rgba(30,58,50,.14); }
+.about-social-actions .social-github { color:#181717; }
+.about-social-actions .social-linkedin { color:#0A66C2; }
+.about-social-actions .social-x { color:#0F1419; }
+.about-social-actions .social-telegram { color:#229ED9; }
+.about-social-actions .social-instagram { color:#E1306C; }
+.about-social-actions .social-github:hover { border-color:#181717; background:#181717; color:#fff; }
+.about-social-actions .social-linkedin:hover { border-color:#0A66C2; background:#0A66C2; color:#fff; }
+.about-social-actions .social-x:hover { border-color:#0F1419; background:#0F1419; color:#fff; }
+.about-social-actions .social-telegram:hover { border-color:#229ED9; background:#229ED9; color:#fff; }
+.about-social-actions .social-instagram:hover { border-color:#C13584; background:linear-gradient(135deg,#833AB4,#C13584,#E1306C,#FD1D1D,#F77737,#FCAF45); color:#fff; }
 .about-social-actions a:not(.about-cv-action):focus-visible,.about-cv-action:focus-visible { outline:3px solid rgba(185,92,66,.24); outline-offset:3px; }
 .about-cv-action { display:inline-flex; height:38px; align-items:center; justify-content:center; gap:8px; margin-top:-8px; padding:0 2px; border:0; border-bottom:1px solid rgba(30,58,50,.28); border-radius:0; background:transparent; color:#1e3a32 !important; box-shadow:none; font-size:11px; font-weight:850; white-space:nowrap; transition:transform .2s ease,border-color .2s ease,color .2s ease; }
 .about-cv-action:hover { transform:translateY(-2px); border-color:#b95c42; background:transparent; color:#b95c42 !important; box-shadow:none; }

@@ -1,5 +1,7 @@
 
-import { ArrowDownToLine, Github, Instagram, Linkedin, Send, Sparkles, Twitter } from "lucide-react";
+import { ArrowDownToLine, Sparkles } from "lucide-react";
+import { FaGithub, FaInstagram, FaLinkedinIn, FaTelegram } from "react-icons/fa6";
+import { FaXTwitter } from "react-icons/fa6";
 
 export default function About({
   content,
@@ -37,11 +39,11 @@ export default function About({
               </div>
             </div>
             <div className="about-social-actions" aria-label="Profile links">
-              <a href="https://github.com/dagimdesalegn" target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><Github size={17} /></a>
-              <a href="https://www.linkedin.com/in/dagimdesu/" target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn"><Linkedin size={17} /></a>
-              <a href="https://x.com/dagim__desalegn/" target="_blank" rel="noreferrer" aria-label="X" title="X"><Twitter size={16} /></a>
-              <a href="https://t.me/dagimdesalegn" target="_blank" rel="noreferrer" aria-label="Telegram" title="Telegram"><Send size={16} /></a>
-              <a href="https://www.instagram.com/dagiiyo/" target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram"><Instagram size={17} /></a>
+              <a className="social-github" href="https://github.com/dagimdesalegn" target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><FaGithub size={18} /></a>
+              <a className="social-linkedin" href="https://www.linkedin.com/in/dagimdesu/" target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn"><FaLinkedinIn size={17} /></a>
+              <a className="social-x" href="https://x.com/dagim__desalegn/" target="_blank" rel="noreferrer" aria-label="X" title="X"><FaXTwitter size={16} /></a>
+              <a className="social-telegram" href="https://t.me/dagimdesalegn" target="_blank" rel="noreferrer" aria-label="Telegram" title="Telegram"><FaTelegram size={17} /></a>
+              <a className="social-instagram" href="https://www.instagram.com/dagiiyo/" target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram"><FaInstagram size={17} /></a>
             </div>
             <a href={cvUrl || "/assets/certificates/cv.pdf"} download="Dagim-Desalegn-CV.pdf" className="about-cv-action" title="Download CV"><span>Download CV</span><ArrowDownToLine size={16} /></a>
           </div>

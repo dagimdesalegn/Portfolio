@@ -38,6 +38,20 @@ export type SiteContent = {
   portfolio?: Partial<PortfolioSettings>;
 };
 
+export function normalizeSiteContent(value: Partial<SiteContent>): SiteContent {
+  const defaults = fallback as SiteContent;
+  return {
+    about: { ...defaults.about, ...value.about },
+    portfolio: {
+      ...defaults.portfolio,
+      ...value.portfolio,
+      skills: value.portfolio?.skills ?? defaults.portfolio?.skills ?? [],
+    },
+    experience: (value.experience ?? []).filter(item => item.visible !== false).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
+    certificates: (value.certificates ?? []).filter(item => item.visible !== false).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
+  };
+}
+
 export async function getSiteContent(): Promise<SiteContent> {
   const defaults = fallback as SiteContent;
   const repo = process.env.GITHUB_REPO || "dagimdesalegn/Portfolio";
@@ -46,18 +60,8 @@ export async function getSiteContent(): Promise<SiteContent> {
   try {
     const response = await fetch(url, { cache: "no-store" });
     if (!response.ok) return fallback as SiteContent;
-    const content = (await response.json()) as SiteContent;
-    return {
-      ...defaults,
-      ...content,
-      portfolio: {
-        ...defaults.portfolio,
-        ...content.portfolio,
-        skills: content.portfolio?.skills ?? defaults.portfolio?.skills ?? [],
-      },
-      experience: (content.experience || []).filter(item => item.visible !== false).sort((a,b) => (a.order ?? 0) - (b.order ?? 0)),
-      certificates: (content.certificates || []).filter(item => item.visible !== false).sort((a,b) => (a.order ?? 0) - (b.order ?? 0)),
-    };
+    const content = (await response.json()) as Partial<SiteContent>;
+    return normalizeSiteContent(content);
   } catch {
     return fallback as SiteContent;
   }
