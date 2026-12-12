@@ -84,10 +84,17 @@ export default function AdminDashboard() {
     let active = true;
     const checkSession = async () => {
       try {
-        const response = await fetch("/api/admin/content");
+        const sessionResponse = await fetch("/api/admin/session", { cache: "no-store" });
         if (!active) return;
-        if (response.ok) {
-          setContent(normalizeContent(await response.json() as Partial<SiteContent>));
+        if (!sessionResponse.ok) {
+          setLoggedIn(false);
+          return;
+        }
+        const session = await sessionResponse.json() as { authenticated?: boolean };
+        if (session.authenticated) {
+          const contentResponse = await fetch("/api/admin/content", { cache: "no-store" });
+          if (!contentResponse.ok) throw new Error("Your session is active, but portfolio content could not be loaded.");
+          setContent(normalizeContent(await contentResponse.json() as Partial<SiteContent>));
           setLoggedIn(true);
           await loadMessages(active);
         } else {
