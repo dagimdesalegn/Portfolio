@@ -57,7 +57,7 @@ export async function POST(request: Request) {
     const publicUrl = `${rawUrl(path)}?v=${Date.now()}`;
     current.portfolio = {
       ...(current.portfolio ?? {}),
-      heroImageUrl: current.portfolio?.heroImageUrl ?? "/profile.jpg",
+      heroImageUrl: current.portfolio?.heroImageUrl ?? "/assets/profile/1796051830594-1000106376.jpg",
       cvUrl: current.portfolio?.cvUrl ?? "/assets/certificates/cv.pdf",
       skills: current.portfolio?.skills ?? [],
       [kind === "hero" ? "heroImageUrl" : "cvUrl"]: publicUrl,

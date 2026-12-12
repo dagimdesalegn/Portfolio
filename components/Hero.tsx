@@ -8,7 +8,7 @@ const socials = [
   { label: "Instagram", href: "https://www.instagram.com/dagiiyo/", icon: Instagram },
 ];
 
-export default function Hero({ heroImageUrl = "/profile.jpg", cvUrl = "/assets/certificates/cv.pdf" }: { heroImageUrl?: string; cvUrl?: string }) {
+export default function Hero({ heroImageUrl = "/assets/profile/1796051830594-1000106376.jpg", cvUrl = "/assets/certificates/cv.pdf" }: { heroImageUrl?: string; cvUrl?: string }) {
   return (
     <section id="top" className="relative overflow-hidden bg-adwa-green text-white">
       <div className="absolute inset-0 tibeb-grid-dark opacity-40" />

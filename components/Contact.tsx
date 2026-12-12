@@ -1,15 +1,17 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { ArrowDownToLine, CheckCircle2, Send } from "lucide-react";
+import { ArrowDownToLine, CheckCircle2, LoaderCircle, Send } from "lucide-react";
 
 export default function Contact({ cvUrl = "/assets/certificates/cv.pdf" }: { cvUrl?: string }) {
   const [status, setStatus] = useState("");
+  const [sending, setSending] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     const formData = new FormData(form);
+    setSending(true);
     setStatus("Sending...");
 
     try {
@@ -28,6 +30,8 @@ export default function Contact({ cvUrl = "/assets/certificates/cv.pdf" }: { cvU
       if (result.ok) form.reset();
     } catch {
       setStatus("The message could not be sent.");
+    } finally {
+      setSending(false);
     }
   }
 
@@ -47,13 +51,13 @@ export default function Contact({ cvUrl = "/assets/certificates/cv.pdf" }: { cvU
         <form onSubmit={handleSubmit} className="contact-form">
           <div className="contact-form-heading"><span>01</span><p>Send a message</p></div>
           <div className="contact-fields">
-            <label className="contact-field">Name<input required name="name" placeholder="Your name" autoComplete="name" /></label>
-            <label className="contact-field">Email<input required type="email" name="email" placeholder="you@example.com" autoComplete="email" /></label>
-            <label className="contact-field contact-field-wide">Message<textarea required name="message" rows={5} placeholder="Tell me about your project or opportunity" /></label>
+            <label className="contact-field">Name<input required name="name" placeholder="Your name" autoComplete="name" maxLength={80} /></label>
+            <label className="contact-field">Email<input required type="email" name="email" placeholder="you@example.com" autoComplete="email" maxLength={160} /></label>
+            <label className="contact-field contact-field-wide">Message<textarea required name="message" rows={5} placeholder="Tell me about your project or opportunity" minLength={10} maxLength={3000} /></label>
           </div>
           <div className="contact-submit-row">
-            <button type="submit" className="portfolio-action contact-submit">
-              <span className="contact-submit-content"><Send size={17} strokeWidth={2.25} aria-hidden="true" /><span>Send message</span></span>
+            <button type="submit" className="portfolio-action contact-submit" disabled={sending}>
+              <span className="contact-submit-content">{sending ? <LoaderCircle size={17} className="animate-spin" aria-hidden="true" /> : <Send size={17} strokeWidth={2.25} aria-hidden="true" />}<span>{sending ? "Sending..." : "Send message"}</span></span>
             </button>
             {status && <p className="contact-status" role="status" aria-live="polite"><CheckCircle2 size={15} /> {status}</p>}
           </div>

@@ -478,7 +478,7 @@ function TvScreen(props: ScreenProps) {
     () => channels.flatMap(({ id }) => Array.from({ length: pageCount(props.data, id) }, (_, page) => ({ channel: id, page }))),
     [props.data],
   );
-  const heroImageUrl = props.data.portfolio?.heroImageUrl?.trim() || "/profile.jpg";
+  const heroImageUrl = props.data.portfolio?.heroImageUrl?.trim() || "/assets/profile/1796051830594-1000106376.jpg";
   const elapsed = useRef(0);
   const frameTime = useRef(0);
   const brightness = useRef(0);

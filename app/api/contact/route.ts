@@ -22,6 +22,15 @@ export async function POST(request: Request) {
     if (!name || !email || !message) {
       return NextResponse.json({ ok: false, message: "Please complete every field." }, { status: 400 });
     }
+    if (name.length > 80 || email.length > 160 || message.length > 3000) {
+      return NextResponse.json({ ok: false, message: "One or more fields are too long." }, { status: 400 });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return NextResponse.json({ ok: false, message: "Please enter a valid email address." }, { status: 400 });
+    }
+    if (message.trim().length < 10) {
+      return NextResponse.json({ ok: false, message: "Please add a little more detail to your message." }, { status: 400 });
+    }
 
     const { error } = await getAdminSupabase()
       .from("contact_messages")

@@ -39,7 +39,7 @@ const emptyContent: SiteContent = {
   about: { eyebrow: "About me", title: "", body: "" },
   experience: [],
   certificates: [],
-  portfolio: { heroImageUrl: "/profile.jpg", cvUrl: "/assets/certificates/cv.pdf", skills: [] },
+  portfolio: { heroImageUrl: "/assets/profile/1796051830594-1000106376.jpg", cvUrl: "/assets/certificates/cv.pdf", skills: [] },
 };
 
 const tabs: { id: AdminTab; label: string; icon: typeof BriefcaseBusiness }[] = [
@@ -207,7 +207,7 @@ export default function AdminDashboard() {
       setContent((current) => ({
         ...current,
         portfolio: {
-          heroImageUrl: current.portfolio?.heroImageUrl || "/profile.jpg",
+          heroImageUrl: current.portfolio?.heroImageUrl || "/assets/profile/1796051830594-1000106376.jpg",
           cvUrl: current.portfolio?.cvUrl || "",
           skills: current.portfolio?.skills || [],
           [kind === "hero" ? "heroImageUrl" : "cvUrl"]: result.url,
@@ -252,7 +252,7 @@ export default function AdminDashboard() {
     setContent((current) => ({
       ...current,
       portfolio: {
-        heroImageUrl: current.portfolio?.heroImageUrl || "/profile.jpg",
+        heroImageUrl: current.portfolio?.heroImageUrl || "/assets/profile/1796051830594-1000106376.jpg",
         cvUrl: current.portfolio?.cvUrl || "",
         skills: current.portfolio?.skills || [],
         ...patch,
@@ -375,9 +375,9 @@ export default function AdminDashboard() {
             {tab === "tv" && <section className="admin-content-card admin-tv-setup" aria-label="Customize TV home screen">
               <div className="admin-tv-setup-intro"><span className="admin-heading-icon"><MonitorPlay size={18} /></span><div><h2>TV home screen</h2><p>Choose the photo shown when the TV turns on, set your CV destination, and edit skills displayed on channel 02.</p></div></div>
               <div className="admin-tv-settings-grid">
-                <div className="admin-tv-photo-preview"><img src={content.portfolio?.heroImageUrl || "/profile.jpg"} alt="Current TV home wallpaper preview" /><span>ON-SCREEN WALLPAPER</span></div>
+                <div className="admin-tv-photo-preview"><img src={content.portfolio?.heroImageUrl || "/assets/profile/1796051830594-1000106376.jpg"} alt="Current TV home wallpaper preview" /><span>ON-SCREEN WALLPAPER</span></div>
                 <div className="admin-tv-form-fields">
-                  <Field label="Hero image URL" value={content.portfolio?.heroImageUrl || ""} onChange={(value) => updatePortfolio({ heroImageUrl: value })} placeholder="/profile.jpg or image URL" />
+                  <Field label="Hero image URL" value={content.portfolio?.heroImageUrl || ""} onChange={(value) => updatePortfolio({ heroImageUrl: value })} placeholder="/assets/profile/image.jpg or image URL" />
                   <label className="admin-upload-field"><span><ImagePlus size={17} /> Replace TV wallpaper</span><small>{uploadingId === "hero" ? "Uploading..." : "JPG, PNG or WebP, up to 5 MB"}</small><input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploadingId === "hero"} onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadPortfolioAsset(file, "hero"); event.currentTarget.value = ""; }} /></label>
                   <Field label="CV URL" value={content.portfolio?.cvUrl || ""} onChange={(value) => updatePortfolio({ cvUrl: value })} placeholder="/assets/resume/your-cv.pdf" />
                   <label className="admin-upload-field"><span><FileText size={17} /> Upload CV PDF</span><small>{uploadingId === "resume" ? "Uploading..." : "PDF, up to 10 MB"}</small><input type="file" accept="application/pdf,.pdf" disabled={uploadingId === "resume"} onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadPortfolioAsset(file, "resume"); event.currentTarget.value = ""; }} /></label>

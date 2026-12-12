@@ -195,7 +195,7 @@ export default function RoomHero({ about, experience, certificates, projects, po
         <RoomScene channel={channel} hoveredChannel={hoveredChannel} mode={mode} gyro={gyro} rebootKey={rebootKey} screenRef={screenRef} onUnavailable={() => setSceneUnavailable(true)} />
       ) : (
         <div className="room-static-fallback" aria-hidden="true">
-          <Image src={portfolio?.heroImageUrl || "/profile.jpg"} alt="" fill priority sizes="100vw" className="object-cover" />
+          <Image src={portfolio?.heroImageUrl || "/assets/profile/1796051830594-1000106376.jpg"} alt="" fill priority sizes="100vw" className="object-cover" />
         </div>
       )}
 

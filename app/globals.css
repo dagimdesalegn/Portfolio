@@ -1406,6 +1406,7 @@ html[data-nav-surface="content"] .site-sidebar-tooltip {
 .contact-submit:hover::after { transform:translateX(310%) skewX(-18deg); }
 .contact-submit:hover { transform:translateY(-2px); box-shadow:0 17px 34px rgba(30,58,50,.27), inset 0 1px rgba(255,255,255,.16); }
 .contact-submit:active { transform:translateY(0) scale(.985); }
+.contact-submit:disabled { cursor:wait; opacity:.72; transform:none; }
 
 .site-footer {
   position:relative;

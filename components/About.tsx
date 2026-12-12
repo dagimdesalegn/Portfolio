@@ -26,7 +26,7 @@ export default function About({
 
         <div className="about-card about-reveal mt-8 grid items-center gap-7 rounded-xl border border-habesha-gold/25 bg-white/90 p-5 text-left shadow-tibeb backdrop-blur sm:p-8 md:grid-cols-[220px_1fr] lg:p-10">
           <div className="about-portrait-frame relative mx-auto aspect-[4/5] w-full max-w-[220px] overflow-hidden rounded-xl border border-habesha-gold/45 bg-adwa-green">
-            <img src={heroImageUrl || "/profile.jpg"} alt="Dagim Desalegn" className="h-full w-full object-cover" />
+            <img src={heroImageUrl || "/assets/profile/1796051830594-1000106376.jpg"} alt="Dagim Desalegn" className="h-full w-full object-cover" />
             <span className="absolute inset-3 rounded-lg border border-white/25" aria-hidden="true" />
           </div>
           <div className="space-y-5 text-base leading-8 text-[#26352f]">

@@ -22,7 +22,7 @@ export async function GET() {
         body: "",
       },
       portfolio: {
-        heroImageUrl: "/profile.jpg",
+        heroImageUrl: "/assets/profile/1796051830594-1000106376.jpg",
         cvUrl: "/assets/certificates/cv.pdf",
         skills: [],
       },

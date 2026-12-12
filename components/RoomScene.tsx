@@ -151,7 +151,7 @@ function portraitTexture() {
     context.drawImage(portrait, 298, 425, 300, 375, 0, 0, 256, 320);
     texture.needsUpdate = true;
   };
-  portrait.src = "/profile.jpg";
+  portrait.src = "/assets/profile/1796051830594-1000106376.jpg";
   return texture;
 }
 
