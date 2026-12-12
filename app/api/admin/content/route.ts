@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/admin-auth";
-import { GithubAdminError, getRepoFile, putRepoFile } from "@/lib/github-admin";
+import { getRepoFile } from "@/lib/github-admin";
 import fallback from "@/data/site-content.json";
+import { getAdminSupabase } from "@/lib/admin-supabase";
 
 export async function GET() {
   if (!isAdmin()) {
@@ -9,6 +10,13 @@ export async function GET() {
   }
 
   try {
+    const { data, error } = await getAdminSupabase()
+      .from("portfolio_content")
+      .select("content")
+      .eq("id", "main")
+      .maybeSingle();
+    if (!error && data?.content) return NextResponse.json(data.content);
+
     const file = await getRepoFile("data/site-content.json");
     const content = JSON.parse(
       Buffer.from(file.content, "base64").toString("utf8")
@@ -31,32 +39,20 @@ export async function PUT(req: Request) {
       return NextResponse.json({ message: "Invalid portfolio content payload." }, { status: 400 });
     }
 
-    const current = await getRepoFile("data/site-content.json");
-
     try {
-      await putRepoFile(
-        "data/site-content.json",
-        JSON.stringify(content, null, 2) + "\n",
-        "admin: update portfolio content",
-        current.sha
-      );
+      const { error } = await getAdminSupabase()
+        .from("portfolio_content")
+        .upsert({ id: "main", content, updated_at: new Date().toISOString() }, { onConflict: "id" });
+      if (error) throw new Error(`Supabase save failed: ${error.message}`);
+      return NextResponse.json({ ok: true, storage: "supabase" });
     } catch (error) {
-      if (error instanceof GithubAdminError && error.message.includes("409")) {
-        const latest = await getRepoFile("data/site-content.json");
-        await putRepoFile(
-          "data/site-content.json",
-          JSON.stringify(content, null, 2) + "\n",
-          "admin: update portfolio content",
-          latest.sha
-        );
-      } else {
-        throw error;
-      }
+      return NextResponse.json(
+        { message: error instanceof Error ? error.message : "Content could not be saved." },
+        { status: 503 }
+      );
     }
-
-    return NextResponse.json({ ok: true });
   } catch (error) {
-    const status = error instanceof GithubAdminError ? error.status : 500;
+    const status = 500;
     return NextResponse.json(
       {
         message: error instanceof Error ? error.message : "Save failed",

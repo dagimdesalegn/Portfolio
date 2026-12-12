@@ -15,6 +15,7 @@ import {
   Mail,
   Menu,
   MonitorPlay,
+  FolderGit2,
   Pencil,
   Plus,
   Save,
@@ -22,7 +23,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import type { Certificate, Experience, PortfolioSettings, SiteContent } from "@/lib/content";
+import type { Certificate, Experience, PortfolioProject, PortfolioSettings, SiteContent } from "@/lib/content";
 
 type AdminMessage = {
   id: string;
@@ -32,13 +33,14 @@ type AdminMessage = {
   created_at: string;
 };
 
-type AdminTab = "tv" | "experience" | "certificates" | "messages" | "about";
+type AdminTab = "tv" | "experience" | "certificates" | "projects" | "messages" | "about";
 type Notice = { kind: "success" | "error" | "info"; text: string } | null;
 
 const emptyContent: SiteContent = {
   about: { eyebrow: "About me", title: "", body: "" },
   experience: [],
   certificates: [],
+  projects: [],
   portfolio: { heroImageUrl: "/assets/profile/1796051830594-1000106376.jpg", cvUrl: "/assets/certificates/cv.pdf", skills: [] },
 };
 
@@ -46,6 +48,7 @@ const tabs: { id: AdminTab; label: string; icon: typeof BriefcaseBusiness }[] = 
   { id: "tv", label: "TV Setup", icon: MonitorPlay },
   { id: "experience", label: "Experience", icon: BriefcaseBusiness },
   { id: "certificates", label: "Certificates", icon: Award },
+  { id: "projects", label: "Projects", icon: FolderGit2 },
   { id: "messages", label: "Messages", icon: Mail },
   { id: "about", label: "About", icon: FileText },
 ];
@@ -62,6 +65,7 @@ function normalizeContent(value: Partial<SiteContent>): SiteContent {
     portfolio: { ...emptyContent.portfolio, ...value.portfolio, skills: value.portfolio?.skills ?? [] },
     experience: value.experience ?? [],
     certificates: value.certificates ?? [],
+    projects: value.projects ?? [],
   };
 }
 
@@ -76,6 +80,7 @@ export default function AdminDashboard() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [editingExperienceId, setEditingExperienceId] = useState<string | null>(null);
   const [editingCertificateId, setEditingCertificateId] = useState<string | null>(null);
+  const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
   const [notice, setNotice] = useState<Notice>(null);
   const [busy, setBusy] = useState<"login" | "save" | "logout" | null>(null);
   const [uploadingId, setUploadingId] = useState<string | null>(null);
@@ -244,6 +249,18 @@ export default function AdminDashboard() {
     setContent((current) => ({ ...current, experience: current.experience.map((item) => item.id === id ? { ...item, ...patch } : item) }));
   }
 
+  function addProject() {
+    const item: PortfolioProject = {
+      id: crypto.randomUUID(), name: "", description: "", htmlUrl: "", productionUrl: "", screenshotUrl: "", language: "", topics: [], visible: true, order: (content.projects?.length ?? 0) + 1,
+    };
+    setContent((current) => ({ ...current, projects: [...(current.projects ?? []), item] }));
+    setEditingProjectId(item.id);
+  }
+
+  function updateProject(id: string, patch: Partial<PortfolioProject>) {
+    setContent((current) => ({ ...current, projects: (current.projects ?? []).map((item) => item.id === id ? { ...item, ...patch } : item) }));
+  }
+
   function updateCertificate(id: string, patch: Partial<Certificate>) {
     setContent((current) => ({ ...current, certificates: current.certificates.map((item) => item.id === id ? { ...item, ...patch } : item) }));
   }
@@ -368,6 +385,7 @@ export default function AdminDashboard() {
             <div className="admin-stat-strip" aria-label="Portfolio content totals">
               <div><span>Experience</span><strong>{content.experience.length}</strong></div>
               <div><span>Certificates</span><strong>{content.certificates.length}</strong></div>
+              <div><span>Projects</span><strong>{content.projects?.length ?? 0}</strong></div>
               <div><span>Inbox</span><strong>{messages.length}</strong></div>
               <p>Changes publish to the live portfolio after saving.</p>
             </div>
@@ -469,6 +487,44 @@ export default function AdminDashboard() {
                 )}
               </article>)}
               <button type="button" className="admin-add-card" onClick={addCertificate}><Plus size={16} /> Add certificate</button>
+            </section>}
+
+            {tab === "projects" && <section className="admin-panel" aria-label="Manage projects">
+              {(!content.projects || content.projects.length === 0) && <EmptyState icon={<FolderGit2 size={19} />} title="No manual projects added" detail="Add a project or connect GitHub discovery to populate the public list." />}
+              {(content.projects ?? []).map((item, index) => <article key={item.id} className="admin-content-card admin-record-card">
+                <div className="admin-record-head">
+                  <span className="admin-record-index">{String(index + 1).padStart(2, "0")}</span>
+                  <div className="admin-record-title"><h2>{item.name || "New project"}</h2><p>{item.language || "Project"}</p></div>
+                  <div className="admin-record-actions">
+                    {editingProjectId === item.id ? (
+                      <button type="button" className="admin-record-update" onClick={async () => { if (await saveContent()) setEditingProjectId(null); }} disabled={busy === "save"}><Check size={15} /><span>Update</span></button>
+                    ) : (
+                      <button type="button" className="admin-record-edit" onClick={() => setEditingProjectId(item.id)}><Pencil size={15} /><span>Edit</span></button>
+                    )}
+                    <button type="button" className="admin-square" onClick={() => updateProject(item.id, { visible: item.visible === false })} aria-label={item.visible === false ? "Show project" : "Hide project"}>{item.visible === false ? <EyeOff size={16} /> : <Eye size={16} />}</button>
+                    <button type="button" className="admin-delete" onClick={() => setContent((current) => ({ ...current, projects: (current.projects ?? []).filter((entry) => entry.id !== item.id) }))} aria-label="Delete project"><Trash2 size={16} /></button>
+                  </div>
+                </div>
+                {item.visible === false && <p className="admin-hidden-note">Hidden from the public portfolio</p>}
+                {editingProjectId === item.id ? (
+                  <div className="admin-form-grid">
+                    <Field label="Project name" value={item.name} onChange={(value) => updateProject(item.id, { name: value })} placeholder="Project name" />
+                    <Field label="Language" value={item.language || ""} onChange={(value) => updateProject(item.id, { language: value })} placeholder="React, Next.js, Python..." />
+                    <TextAreaField label="Description" value={item.description || ""} onChange={(value) => updateProject(item.id, { description: value })} placeholder="What this project does" rows={3} wide />
+                    <Field label="Live URL" value={item.productionUrl || ""} onChange={(value) => updateProject(item.id, { productionUrl: value })} placeholder="https://..." wide />
+                    <Field label="GitHub URL" value={item.htmlUrl || ""} onChange={(value) => updateProject(item.id, { htmlUrl: value })} placeholder="https://github.com/..." wide />
+                    <Field label="Preview image URL" value={item.screenshotUrl || ""} onChange={(value) => updateProject(item.id, { screenshotUrl: value })} placeholder="https://..." wide />
+                    <Field label="Topics" value={(item.topics ?? []).join(", ")} onChange={(value) => updateProject(item.id, { topics: value.split(",").map((entry) => entry.trim()).filter(Boolean) })} placeholder="web app, portfolio, API" wide />
+                    <Field label="Display order" type="number" value={String(item.order ?? index + 1)} onChange={(value) => updateProject(item.id, { order: Number(value) || 0 })} />
+                  </div>
+                ) : (
+                  <div className="admin-record-summary">
+                    {item.description && <p>{item.description}</p>}
+                    <div>{item.productionUrl && <span>Live project</span>}{item.htmlUrl && <span>Source code</span>}{item.topics?.map((topic) => <span key={topic}>{topic}</span>)}</div>
+                  </div>
+                )}
+              </article>)}
+              <button type="button" className="admin-add-card" onClick={addProject}><Plus size={16} /> Add project</button>
             </section>}
 
             {tab === "about" && <section className="admin-content-card admin-about-panel" aria-label="Edit about section">
@@ -618,6 +674,7 @@ function tabDescription(tab: AdminTab) {
   if (tab === "tv") return "Customize the TV wallpaper, CV destination, and skills channel.";
   if (tab === "experience") return "Shape the roles and projects that tell your professional story.";
   if (tab === "certificates") return "Keep credentials, images, and verification links together.";
+  if (tab === "projects") return "Add manual projects or manage the projects shown alongside GitHub discovery.";
   if (tab === "messages") return "Read and manage notes sent through your contact form.";
   return "Refine the introduction visitors see on your portfolio.";
 }

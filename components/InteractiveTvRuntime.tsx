@@ -43,7 +43,7 @@ type ScreenProps = {
 };
 
 type TvScreenAssets = {
-  projects: Map<number, HTMLImageElement>;
+  projects: Map<number | string, HTMLImageElement>;
   certificates: Map<string, HTMLImageElement>;
 };
 

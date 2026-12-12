@@ -1,5 +1,5 @@
 export type GithubProject = {
-  id: number;
+  id: number | string;
   name: string;
   description: string | null;
   html_url: string;

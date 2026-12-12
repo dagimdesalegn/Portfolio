@@ -25,6 +25,19 @@ export type Certificate = {
   order?: number;
 };
 
+export type PortfolioProject = {
+  id: string;
+  name: string;
+  description?: string;
+  htmlUrl?: string;
+  productionUrl?: string;
+  screenshotUrl?: string;
+  language?: string;
+  topics?: string[];
+  visible?: boolean;
+  order?: number;
+};
+
 export type PortfolioSettings = {
   heroImageUrl: string;
   cvUrl: string;
@@ -35,6 +48,7 @@ export type SiteContent = {
   about: { eyebrow: string; title: string; body: string };
   experience: Experience[];
   certificates: Certificate[];
+  projects?: PortfolioProject[];
   portfolio?: Partial<PortfolioSettings>;
 };
 
@@ -49,11 +63,23 @@ export function normalizeSiteContent(value: Partial<SiteContent>): SiteContent {
     },
     experience: (value.experience ?? []).filter(item => item.visible !== false).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
     certificates: (value.certificates ?? []).filter(item => item.visible !== false).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
+    projects: (value.projects ?? []).filter(item => item.visible !== false).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
   };
 }
 
 export async function getSiteContent(): Promise<SiteContent> {
   const defaults = fallback as SiteContent;
+
+  try {
+    const { getAdminSupabase } = await import("@/lib/admin-supabase");
+    const { data, error } = await getAdminSupabase()
+      .from("portfolio_content")
+      .select("content")
+      .eq("id", "main")
+      .maybeSingle();
+    if (!error && data?.content) return normalizeSiteContent(data.content as Partial<SiteContent>);
+  } catch {}
+
   const repo = process.env.GITHUB_REPO || "dagimdesalegn/Portfolio";
   const branch = process.env.GITHUB_BRANCH || "main";
   const url = `https://raw.githubusercontent.com/${repo}/${branch}/data/site-content.json?v=${Date.now()}`;
