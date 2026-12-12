@@ -29,18 +29,20 @@ export default function About({
         <div className="about-card about-reveal mt-8 grid items-center gap-7 rounded-xl border border-habesha-gold/25 bg-white/90 p-5 text-left shadow-tibeb backdrop-blur sm:p-8 md:grid-cols-[220px_1fr] lg:p-10">
           <div className="about-profile-column">
             <div className="about-profile-orbit" aria-label="Dagim Desalegn portrait">
-              <div className="about-profile-ring" aria-hidden="true"><span /><span /></div>
+              <div className="about-profile-ring about-profile-ring-outer" aria-hidden="true"><span /><span /></div>
+              <div className="about-profile-ring about-profile-ring-inner" aria-hidden="true" />
               <div className="about-portrait-frame">
                 <img src={heroImageUrl || "/assets/profile/1796051830594-1000106376.jpg"} alt="Dagim Desalegn" />
+                <span className="about-portrait-status"><i /> Available</span>
               </div>
             </div>
             <div className="about-social-actions" aria-label="Profile links">
-              <a href={cvUrl || "/assets/certificates/cv.pdf"} download="Dagim-Desalegn-CV.pdf" className="about-cv-action"><ArrowDownToLine size={15} /> Download CV</a>
-              <a href="https://github.com/dagimdesalegn" target="_blank" rel="noreferrer" aria-label="GitHub"><Github size={16} /></a>
-              <a href="https://www.linkedin.com/in/dagimdesu/" target="_blank" rel="noreferrer" aria-label="LinkedIn"><Linkedin size={16} /></a>
-              <a href="https://x.com/dagim__desalegn/" target="_blank" rel="noreferrer" aria-label="X"><Twitter size={15} /></a>
-              <a href="https://t.me/dagimdesalegn" target="_blank" rel="noreferrer" aria-label="Telegram"><Send size={15} /></a>
-              <a href="https://www.instagram.com/dagiiyo/" target="_blank" rel="noreferrer" aria-label="Instagram"><Instagram size={16} /></a>
+              <a href={cvUrl || "/assets/certificates/cv.pdf"} download="Dagim-Desalegn-CV.pdf" className="about-cv-action" title="Download CV"><ArrowDownToLine size={16} /><span>Download CV</span></a>
+              <a href="https://github.com/dagimdesalegn" target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><Github size={17} /></a>
+              <a href="https://www.linkedin.com/in/dagimdesu/" target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn"><Linkedin size={17} /></a>
+              <a href="https://x.com/dagim__desalegn/" target="_blank" rel="noreferrer" aria-label="X" title="X"><Twitter size={16} /></a>
+              <a href="https://t.me/dagimdesalegn" target="_blank" rel="noreferrer" aria-label="Telegram" title="Telegram"><Send size={16} /></a>
+              <a href="https://www.instagram.com/dagiiyo/" target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram"><Instagram size={17} /></a>
             </div>
           </div>
           <div className="space-y-5 text-base leading-8 text-[#26352f]">
