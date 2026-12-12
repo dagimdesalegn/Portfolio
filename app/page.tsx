@@ -30,7 +30,7 @@ export default async function HomePage() {
         <Projects projects={projects} />
         <Experience items={content.experience} />
         <Certificates items={content.certificates} />
-        <Contact cvUrl={content.portfolio?.cvUrl} />
+        <Contact />
         <Footer />
       </InteractiveTvScene>
     </div>

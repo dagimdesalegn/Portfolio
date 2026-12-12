@@ -1,9 +1,9 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { ArrowDownToLine, CheckCircle2, LoaderCircle, Send } from "lucide-react";
+import { CheckCircle2, LoaderCircle, Send } from "lucide-react";
 
-export default function Contact({ cvUrl = "/assets/certificates/cv.pdf" }: { cvUrl?: string }) {
+export default function Contact() {
   const [status, setStatus] = useState("");
   const [sending, setSending] = useState(false);
 
@@ -42,9 +42,6 @@ export default function Contact({ cvUrl = "/assets/certificates/cv.pdf" }: { cvU
           <p className="contact-kicker">LET&apos;S TALK</p>
           <h2 className="mt-3 font-heading text-4xl font-bold leading-tight text-adwa-green sm:text-5xl">Have something<br className="hidden sm:block" /> in mind?</h2>
           <p className="mt-5 max-w-md text-sm leading-7 text-foreground/70">Have a project, opportunity, or idea? Send a note and I&apos;ll get back to you.</p>
-          <a href={cvUrl} download className="portfolio-action portfolio-action-secondary mt-6 inline-flex items-center gap-2">
-            <ArrowDownToLine size={15} /> Download CV
-          </a>
           <p className="contact-index">DAGIM DESALEGN <span>•</span> FULL-STACK DEVELOPER</p>
         </div>
 

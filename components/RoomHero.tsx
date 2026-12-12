@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { ArrowDownToLine, ArrowUpRight, Github, Instagram, Linkedin, Moon, Sun, Volume2, VolumeX } from "lucide-react";
+import { ArrowDownToLine, ArrowUpRight, Github, Instagram, Linkedin, Moon, Send, Sun, Twitter, Volume2, VolumeX } from "lucide-react";
 import type { Certificate, Experience } from "@/lib/content";
 import type { GithubProject } from "@/lib/github";
 
@@ -206,6 +206,14 @@ export default function RoomHero({ about, experience, certificates, projects, po
         </button>
       </div>
 
+      <div className="room-profile-orbit" aria-label="Dagim Desalegn portrait">
+        <div className="room-profile-ring" aria-hidden="true"><span /><span /></div>
+        <div className="room-profile-image">
+          <Image src={portfolio?.heroImageUrl || "/assets/profile/1796051830594-1000106376.jpg"} alt="Dagim Desalegn" fill priority sizes="(max-width: 640px) 112px, 168px" />
+        </div>
+        <p>Based in Ethiopia</p>
+      </div>
+
       <div className="room-copy">
         <p className="room-eyebrow"><span /> A little room of my own</p>
         <h1>Dagim<br />Desalegn<span>.</span></h1>
@@ -215,6 +223,8 @@ export default function RoomHero({ about, experience, certificates, projects, po
           <a className="room-cv" href={portfolio?.cvUrl || "/assets/certificates/cv.pdf"} download="cv.pdf"><ArrowDownToLine size={15} /> Download CV</a>
           <a href="https://github.com/dagimdesalegn" aria-label="GitHub" target="_blank" rel="noreferrer"><Github size={16} /></a>
           <a href="https://www.linkedin.com/in/dagimdesu/" aria-label="LinkedIn" target="_blank" rel="noreferrer"><Linkedin size={16} /></a>
+          <a href="https://x.com/dagim__desalegn/" aria-label="X" target="_blank" rel="noreferrer"><Twitter size={15} /></a>
+          <a href="https://t.me/dagimdesalegn" aria-label="Telegram" target="_blank" rel="noreferrer"><Send size={15} /></a>
           <a href="https://www.instagram.com/dagiiyo/" aria-label="Instagram" target="_blank" rel="noreferrer"><Instagram size={16} /></a>
         </div>
       </div>
