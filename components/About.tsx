@@ -1,12 +1,14 @@
 
-import { Sparkles, ArrowUpRight } from "lucide-react";
+import { ArrowDownToLine, Github, Instagram, Linkedin, Send, Sparkles, Twitter } from "lucide-react";
 
 export default function About({
   content,
   heroImageUrl,
+  cvUrl,
 }: {
   content: { eyebrow: string; title: string; body: string };
   heroImageUrl?: string;
+  cvUrl?: string;
 }) {
   const paragraphs = content.body
     .split(/\r?\n\s*\r?\n/)
@@ -25,9 +27,21 @@ export default function About({
         </h2>
 
         <div className="about-card about-reveal mt-8 grid items-center gap-7 rounded-xl border border-habesha-gold/25 bg-white/90 p-5 text-left shadow-tibeb backdrop-blur sm:p-8 md:grid-cols-[220px_1fr] lg:p-10">
-          <div className="about-portrait-frame relative mx-auto aspect-[4/5] w-full max-w-[220px] overflow-hidden rounded-xl border border-habesha-gold/45 bg-adwa-green">
-            <img src={heroImageUrl || "/assets/profile/1796051830594-1000106376.jpg"} alt="Dagim Desalegn" className="h-full w-full object-cover" />
-            <span className="absolute inset-3 rounded-lg border border-white/25" aria-hidden="true" />
+          <div className="about-profile-column">
+            <div className="about-profile-orbit" aria-label="Dagim Desalegn portrait">
+              <div className="about-profile-ring" aria-hidden="true"><span /><span /></div>
+              <div className="about-portrait-frame">
+                <img src={heroImageUrl || "/assets/profile/1796051830594-1000106376.jpg"} alt="Dagim Desalegn" />
+              </div>
+            </div>
+            <div className="about-social-actions" aria-label="Profile links">
+              <a href={cvUrl || "/assets/certificates/cv.pdf"} download="Dagim-Desalegn-CV.pdf" className="about-cv-action"><ArrowDownToLine size={15} /> Download CV</a>
+              <a href="https://github.com/dagimdesalegn" target="_blank" rel="noreferrer" aria-label="GitHub"><Github size={16} /></a>
+              <a href="https://www.linkedin.com/in/dagimdesu/" target="_blank" rel="noreferrer" aria-label="LinkedIn"><Linkedin size={16} /></a>
+              <a href="https://x.com/dagim__desalegn/" target="_blank" rel="noreferrer" aria-label="X"><Twitter size={15} /></a>
+              <a href="https://t.me/dagimdesalegn" target="_blank" rel="noreferrer" aria-label="Telegram"><Send size={15} /></a>
+              <a href="https://www.instagram.com/dagiiyo/" target="_blank" rel="noreferrer" aria-label="Instagram"><Instagram size={16} /></a>
+            </div>
           </div>
           <div className="space-y-5 text-base leading-8 text-[#26352f]">
             {paragraphs.map((paragraph, index) => (
@@ -35,10 +49,6 @@ export default function About({
             ))}
           </div>
 
-          <a href="https://www.linkedin.com/in/dagimdesu/" target="_blank" rel="noreferrer" className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-adwa-green transition hover:text-terracotta">
-            Connect on LinkedIn
-            <ArrowUpRight className="h-4 w-4" />
-          </a>
         </div>
       </div>
     </section>
