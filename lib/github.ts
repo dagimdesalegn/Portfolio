@@ -139,7 +139,7 @@ export async function getFeaturedGithubProjects(): Promise<GithubProject[]> {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       next: { revalidate: 300, tags: ["github-projects"] },
-    } as const;
+    };
 
     let response = await fetch(repositoriesUrl, requestOptions);
 
