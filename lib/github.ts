@@ -131,17 +131,30 @@ export async function getFeaturedGithubProjects(): Promise<GithubProject[]> {
   const token = process.env.GITHUB_TOKEN?.trim();
 
   try {
-    const response = await fetch(
-      `https://api.github.com/users/${encodeURIComponent(username)}/repos?per_page=100&sort=updated&type=owner`,
-      {
+    const repositoriesUrl = `https://api.github.com/users/${encodeURIComponent(username)}/repos?per_page=100&sort=updated&type=owner`;
+    const requestOptions = {
+      headers: {
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      next: { revalidate: 300, tags: ["github-projects"] },
+    } as const;
+
+    let response = await fetch(repositoriesUrl, requestOptions);
+
+    // An expired or misconfigured token must not break public repository
+    // discovery. Retry anonymously once so public projects remain available.
+    if (response.status === 401 && token) {
+      console.warn("[portfolio] GitHub token was rejected; retrying public repository lookup without authentication.");
+      response = await fetch(repositoriesUrl, {
         headers: {
           Accept: "application/vnd.github+json",
           "X-GitHub-Api-Version": "2022-11-28",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         next: { revalidate: 300, tags: ["github-projects"] },
-      }
-    );
+      });
+    }
 
     if (!response.ok) {
       const detail = await response.text().catch(() => "");
